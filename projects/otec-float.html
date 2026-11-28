@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A directional acoustic profiling float · Emily Barosin</title>
+  <meta name="description" content="A self-charging profiling float carrying a directional acoustic sensor. In two weeks off Hawaiʻi it made 53 dives, and one of them located a singing humpback whale with a single sensor." />
+  <meta property="og:title" content="A directional acoustic profiling float · Emily Barosin" />
+  <meta property="og:description" content="A self-charging profiling float carrying a directional acoustic sensor. In two weeks off Hawaiʻi it made 53 dives, and one of them located a singing humpback whale with a single sensor." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&family=DM+Mono:wght@300;400;500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="project.css" />
+  <style>
+    .prose { max-width: 68ch; }
+    .prose h2 {
+      font-family: 'DM Mono', monospace; font-size: 0.66rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 400;
+      color: var(--label); margin-bottom: 0.8rem; padding-left: 1.2rem; border-left: 2px solid var(--accent);
+    }
+    .prose p { font-size: 1.02rem; line-height: 1.85; color: var(--text-soft); margin-bottom: 1rem; }
+    .prose strong { color: var(--light); font-weight: 600; }
+    .block { padding-bottom: 4.5rem; }
+    .field-title { font-family: 'Fraunces', serif; font-size: clamp(1.6rem, 2.6vw, 2.1rem); font-weight: 600; line-height: 1.15; margin: 0.4rem 0 1rem; color: var(--light); }
+
+    .numbers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.2rem; margin: 0 0 4.5rem; }
+    .num { padding: 1.2rem 1.3rem; }
+    .num b { display: block; font-family: 'Fraunces', serif; font-size: 2.1rem; font-weight: 600; line-height: 1; color: var(--gold); }
+    .num span { display: block; font-size: 0.84rem; line-height: 1.5; color: var(--text-soft); margin-top: 0.5rem; }
+
+    .steps { list-style: none; counter-reset: s; display: grid; gap: 0.7rem; margin: 0.4rem 0 1.4rem; max-width: 68ch; }
+    .steps li { counter-increment: s; position: relative; padding-left: 2.3rem; font-size: 0.98rem; line-height: 1.7; color: var(--text-soft); }
+    .steps li::before {
+      content: counter(s); position: absolute; left: 0; top: 0.1rem;
+      width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 1px solid var(--gold); color: var(--gold);
+      font-family: 'DM Mono', monospace; font-size: 0.66rem; display: flex; align-items: center; justify-content: center;
+    }
+    .steps b { color: var(--light); font-weight: 600; }
+
+    .demo { padding: 1.6rem 1.6rem 1.3rem; margin: 1.8rem 0 2.2rem; }
+    .demo-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 2rem; margin-bottom: 1rem; }
+    .demo-head h3 { font-family: 'Fraunces', serif; font-size: 1.35rem; font-weight: 600; }
+    .demo-head p { font-size: 0.9rem; line-height: 1.6; color: var(--text-soft); max-width: 56ch; margin-top: 0.3rem; }
+    .dial { display: flex; align-items: center; gap: 0.9rem; font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.06em; color: var(--cyan); }
+    .dial input { width: 190px; accent-color: var(--gold); }
+    .demo svg { display: block; width: 100%; height: auto; }
+    .readout { display: flex; flex-wrap: wrap; gap: 0.6rem 2rem; margin-top: 0.9rem; font-family: 'DM Mono', monospace; font-size: 0.74rem; letter-spacing: 0.04em; color: var(--light-soft); }
+    .readout b { color: var(--gold); font-weight: 500; }
+
+    .inline-fig { margin: 1.6rem 0 2.2rem; max-width: 760px; }
+    .inline-fig img { background: #fff; }
+    .result { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; max-width: 720px; margin: 1.4rem 0 1.4rem; }
+    .result .num b { font-size: 1.8rem; }
+
+    @media (max-width: 860px) {
+      .numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .result { grid-template-columns: 1fr; }
+      .demo { padding: 1.2rem 1rem 1rem; }
+    }
+  </style>
+</head>
+<body class="zone-deep">
+<div class="atmos" aria-hidden="true"></div>
+
+<nav>
+  <a href="../index.html" class="nav-name">Emily Barosin</a>
+  <a href="../index.html#research" class="nav-back">← Projects</a>
+</nav>
+
+<main>
+  <div class="container">
+    <header class="p-head">
+      <p class="depth-line"><b>400 m</b> projects · floats</p>
+      <h1>A directional acoustic profiling float</h1>
+      <p class="p-where">Integral Consulting · 2026 · invited talk, ASA Philadelphia</p>
+      <p class="p-lede">A float that charged itself from the ocean's temperature difference and listened in deep water with a directional sensor. In two weeks off Hawaiʻi it found a singing humpback about 10 km away.</p>
+    </header>
+
+    <figure class="p-fig glass">
+      <svg viewBox="0 0 900 360" role="img" aria-label="Diagram of one float cycle: the float surfaces to send data by satellite, descends to about 700 m to listen for 30 minutes, and cycles between warm and cold water to recharge. A whale and a ship are sound sources in the water.">
+        <defs>
+          <linearGradient id="fSea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2b7c80"/>
+            <stop offset="0.35" stop-color="#14505f"/>
+            <stop offset="1" stop-color="#061820"/>
+          </linearGradient>
+        </defs>
+        <rect width="900" height="360" fill="url(#fSea)"/>
+        <rect width="900" height="44" fill="#0a2530"/>
+        <path d="M0 44 Q22 39 45 44 T90 44 T135 44 T180 44 T225 44 T270 44 T315 44 T360 44 T405 44 T450 44 T495 44 T540 44 T585 44 T630 44 T675 44 T720 44 T765 44 T810 44 T855 44 T900 44" fill="none" stroke="#7fd4d8" stroke-width="1.2" opacity="0.8"/>
+        <!-- warm / cold bands -->
+        <text x="884" y="70" text-anchor="end" font-family="DM Mono, monospace" font-size="10" letter-spacing="0.8" fill="#f0b429" opacity="0.8">WARM</text>
+        <text x="884" y="300" text-anchor="end" font-family="DM Mono, monospace" font-size="10" letter-spacing="0.8" fill="#7fd4d8" opacity="0.8">COLD</text>
+        <path d="M0 290 L900 290" stroke="#7fd4d8" stroke-width="0.8" stroke-dasharray="2 6" opacity="0.4"/>
+        <text x="16" y="284" font-family="DM Mono, monospace" font-size="10" letter-spacing="0.8" fill="#e9f3f1" opacity="0.55">~700 m</text>
+
+        <!-- float path -->
+        <path d="M120 44 C140 140 170 260 220 290 L380 290 C430 290 460 120 500 90 C530 70 545 250 580 260 C610 268 625 90 660 82 C690 76 705 230 735 232 C770 234 790 70 820 44"
+              fill="none" stroke="#e9f3f1" stroke-width="1.3" stroke-dasharray="5 5" opacity="0.75"/>
+
+        <!-- floats -->
+        <g fill="#f0b429" stroke="#061820" stroke-width="1">
+          <rect x="114" y="20" width="12" height="40" rx="6"/>
+          <rect x="294" y="268" width="12" height="40" rx="6"/>
+          <rect x="574" y="238" width="12" height="40" rx="6"/>
+          <rect x="814" y="20" width="12" height="40" rx="6"/>
+        </g>
+        <g fill="#e0562a"><circle cx="300" cy="313" r="4"/></g>
+        <!-- satellite links -->
+        <g fill="none" stroke="#e9f3f1" stroke-width="1.2" stroke-linecap="round" opacity="0.85">
+          <path d="M128 12 q6 -6 12 0"/><path d="M124 6 q10 -10 20 0"/>
+          <path d="M828 12 q6 -6 12 0"/><path d="M824 6 q10 -10 20 0"/>
+        </g>
+
+        <!-- sources -->
+        <g fill="none" stroke="#f0b429" stroke-width="1.2" opacity="0.7">
+          <path d="M420 130 q-14 14 0 28"/><path d="M410 122 q-24 22 0 44"/><path d="M400 114 q-34 30 0 60"/>
+        </g>
+        <path d="M430 136 q22 -12 44 0 q10 4 18 -6 l-2 14 q-10 0 -16 6 q-22 12 -44 0 z" fill="#a3d3cf" opacity="0.85"/>
+        <g fill="none" stroke="#7fd4d8" stroke-width="1.2" opacity="0.6">
+          <path d="M672 58 q14 10 0 20"/><path d="M682 52 q22 16 0 32"/>
+        </g>
+        <path d="M630 36 L700 36 L692 46 L638 46 Z" fill="#a3d3cf" opacity="0.85"/>
+
+        <g font-family="DM Mono, monospace" font-size="11" letter-spacing="0.8" fill="#e9f3f1">
+          <text x="146" y="80">SURFACE</text>
+          <text x="146" y="94" opacity="0.7">GPS FIX + SATELLITE UPLOAD</text>
+          <text x="240" y="250">LISTEN</text>
+          <text x="240" y="264" opacity="0.7">30 MIN, DIRECTIONAL</text>
+          <text x="470" y="320">RECHARGE</text>
+          <text x="470" y="334" opacity="0.7">~4-HOUR WARM ↔ COLD CYCLES</text>
+          <text x="430" y="190" fill="#f0b429">HUMPBACK SONG</text>
+          <text x="710" y="66" fill="#7fd4d8">SHIPS</text>
+        </g>
+      </svg>
+      <figcaption><span class="mono">fig. 1 · one dive, not to scale</span>Each dive, the float listened at depth, charged its battery by moving between warm and cold water, and surfaced to send data to shore.</figcaption>
+    </figure>
+
+    <div class="p-grid">
+      <article class="p-body">
+        <section>
+          <h2>The problem</h2>
+          <p>There's very little long-term directional acoustic data from the deep ocean. Floats and moorings that stay out for months usually carry an ordinary hydrophone, which hears how loud things are but not where they are. Vector sensors give direction, but they draw power and need careful handling, so they rarely go out for long.</p>
+        </section>
+        <section>
+          <h2>The platform</h2>
+          <p>A profiling float powered by ocean thermal energy conversion: it recharged its battery from the temperature difference between surface and deep water, so it didn't have to come home to charge. We mounted an acoustic vector sensor on it, which records pressure and particle velocity in three axes, so every recording carries both level and direction.</p>
+        </section>
+        <section>
+          <h2>Making the data usable</h2>
+          <p>Direction is only as good as the calibration. Each of the sensor's four channels had its own calibration curve, and every recording was corrected for the sensor's roll, pitch and heading. From there I made azigrams and elegrams, which show the horizontal and vertical arrival angle of every time–frequency bin.</p>
+        </section>
+      </article>
+      <aside class="sheet glass">
+        <h3>Project sheet</h3>
+        <dl>
+          <dt>role</dt><dd>Data processing, analysis and localization; invited talk at ASA</dd>
+          <dt>where</dt><dd>Integral Consulting</dd>
+          <dt>deployment</dt><dd>West of Kona, Hawaiʻi · early 2026</dd>
+          <dt>funding</dt><dd>NOAA Ocean Exploration · <a href="https://oceanexplorer.noaa.gov/expedition/24autonomous-acoustics/" target="_blank" rel="noopener">expedition page ↗</a></dd>
+          <dt>methods</dt><dd>vector sensor calibration · azigrams &amp; elegrams · percentile spectra · energy masking · clustering · geometric localization · inverse-variance fusion</dd>
+          <dt>tools</dt><dd>Python</dd>
+        </dl>
+      </aside>
+    </div>
+
+    <div class="numbers">
+      <div class="num glass"><b>2 weeks</b><span>deployed in about 1,000 m of water off Kona</span></div>
+      <div class="num glass"><b>53</b><span>dives, each with 30 minutes of directional listening</span></div>
+      <div class="num glass"><b>~700 m</b><span>listening depth</span></div>
+      <div class="num glass"><b>100%</b><span>battery recharged on every dive</span></div>
+    </div>
+
+    <figure class="p-fig glass">
+      <img src="../float-track.jpg" alt="Map of the float's drift track west of the Island of Hawaiʻi, with a rose at each of the 53 dive locations showing acoustic energy by arrival direction" width="1328" height="616" />
+      <figcaption><span class="mono">fig. 2 · the whole deployment</span>One rose per dive along the drift track, showing how much sound energy arrived from each direction (15° wedges, 50–3000 Hz). The large dark-red roses near the start are the loudest dives.</figcaption>
+    </figure>
+
+    <section class="block">
+      <div class="prose">
+        <h2>Data quality</h2>
+        <p>Before looking for anything in the data, I checked it could be trusted. The percentile spectra showed the low noise floor you'd expect in deep water. Received levels didn't drift as the battery drained over a dive, so the float's own power system wasn't leaking into the recordings. A measure of how coherently sound energy was travelling (normalized transport velocity) had the same shape on every dive, which says the directional channels behaved consistently for the whole two weeks.</p>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="prose">
+        <h2>Locating a whale with one sensor</h2>
+        <p class="field-title">Dive 31</p>
+        <p>To pick a dive worth a closer look, I scored each one on how concentrated its energy was in direction, using the normalized entropy of its energy across bearings. A loud dive and a directional dive turned out to be very different things.</p>
+      </div>
+      <figure class="p-fig glass inline-fig">
+        <img src="../float-polar.jpg" alt="Three polar plots of energy by arrival direction: an average dive, the loudest dive with energy arriving equally from all directions, and the most directional dive with energy concentrated toward 45 to 75 degrees" width="696" height="271" />
+        <figcaption><span class="mono">fig. 3 · average, loudest, most directional</span>The loudest dive (middle) was loud from every direction at once. Dive 31 (right) was quieter, but most of its energy came from one bearing.</figcaption>
+      </figure>
+      <div class="prose">
+        <p>Dive 31's recording was full of humpback song, nearly all of it arriving from one bearing. I located the singer in five steps:</p>
+      </div>
+      <ol class="steps">
+        <li><b>Band-pass</b> to 250–600 Hz, where the song was steadiest.</li>
+        <li><b>Energy mask:</b> keep only the loudest few percent of bins, since quiet bins give noisy directions.</li>
+        <li><b>Cluster</b> the remaining bins into individual song units.</li>
+        <li><b>Take each cluster's dominant bearing and elevation</b>, dropping stray points.</li>
+        <li><b>Convert to a position</b> using the float's measured depth and an assumed source depth near the surface.</li>
+      </ol>
+      <figure class="p-fig glass inline-fig">
+        <img src="../float-dive31-filtered.jpg" alt="Dive 31 after directional filtering: spectrogram, azimuth and elevation of each time-frequency bin from 13:13 to 13:43, showing vertical streaks of humpback song units between 300 and 600 Hz" width="702" height="285" />
+        <figcaption><span class="mono">fig. 4 · dive 31, 30 minutes, filtered to the whale's bearing</span>Level (top), horizontal direction (middle) and elevation (bottom) of each bin. The vertical streaks are song units, and their elevation angle stays consistent, which is what makes ranging possible.</figcaption>
+      </figure>
+      <div class="prose">
+        <p>That last step is plain geometry. Because the float was deep and the whale was near the surface, the sound arrived at a shallow upward angle, and the angle sets the distance:</p>
+      </div>
+
+      <figure class="demo glass" aria-label="Interactive: how elevation angle sets range">
+        <div class="demo-head">
+          <div>
+            <h3>Angle in, distance out</h3>
+            <p>The float sits 693 m down and the whale is assumed to be about 10 m deep. Change the measured elevation angle and see where that puts the whale.</p>
+          </div>
+          <label class="dial">elevation
+            <input type="range" id="elev" min="2" max="8" step="0.1" value="4" aria-label="Elevation angle, degrees" />
+          </label>
+        </div>
+        <svg viewBox="0 0 900 260" id="geo" aria-hidden="true">
+          <rect x="0" y="0" width="900" height="260" fill="#061820" rx="8"/>
+          <path d="M0 36 L900 36" stroke="#7fd4d8" stroke-width="1.2"/>
+          <text x="16" y="26" font-family="DM Mono, monospace" font-size="10" letter-spacing="0.8" fill="#7fd4d8">SURFACE</text>
+          <line id="ray" x1="70" y1="220" x2="400" y2="40" stroke="#f0b429" stroke-width="1.6"/>
+          <line x1="70" y1="220" x2="880" y2="220" stroke="#e9f3f1" stroke-width="0.8" stroke-dasharray="3 5" opacity="0.4"/>
+          <path id="arc" d="" fill="none" stroke="#e0562a" stroke-width="1.4"/>
+          <rect x="64" y="200" width="12" height="36" rx="6" fill="#f0b429"/>
+          <circle id="whale" cx="400" cy="40" r="7" fill="#e0562a"/>
+          <line id="drop" x1="400" y1="40" x2="400" y2="220" stroke="#e9f3f1" stroke-width="0.8" stroke-dasharray="2 4" opacity="0.5"/>
+          <g font-family="DM Mono, monospace" font-size="11" letter-spacing="0.6" fill="#e9f3f1">
+            <text x="86" y="244" opacity="0.7">FLOAT · 693 m</text>
+            <text id="angLabel" x="150" y="212" fill="#e0562a">4.0°</text>
+            <text id="rLabel" x="300" y="236" fill="#f0b429" text-anchor="end">9.8 km</text>
+          </g>
+          <g font-family="DM Mono, monospace" font-size="9" fill="#e9f3f1" opacity="0.45" text-anchor="middle">
+            <text x="70" y="256">0</text><text x="275" y="256">5 km</text><text x="480" y="256">10 km</text><text x="685" y="256">15 km</text><text x="890" y="256" text-anchor="end">20 km</text>
+          </g>
+        </svg>
+        <div class="readout">
+          <span>range <b id="rOut">9.8 km</b></span>
+          <span>a 0.1° error moves it by <b id="sOut">0.24 km</b></span>
+          <span style="opacity:0.6">depth exaggerated ~6×</span>
+        </div>
+      </figure>
+
+      <div class="prose">
+        <p>At angles this shallow, a fraction of a degree moves the answer by kilometres, so the position from any one song unit was noisy, especially in range. I combined them in two stages: a robust fix for each minute (median bearing, log-median range), then an inverse-variance weighted fusion of the 25 per-minute fixes. Each fix's uncertainty was much longer in range than across it. I rescaled the combined uncertainty so its error ellipse matched how scattered the fixes actually were.</p>
+      </div>
+      <div class="result">
+        <div class="num glass"><b>9.7 km · 64°</b><span>geometric fix from 590 song units over 30 minutes</span></div>
+        <div class="num glass"><b>8.0 km · 65°</b><span>independent check from received level and spherical spreading</span></div>
+      </div>
+      <figure class="p-fig glass inline-fig">
+        <img src="../float-localization.jpg" alt="Map of the whale localization: per-minute geometric fixes scattered around a fused estimate with a small error ellipse, a received-level estimate nearby, and the float start to the southwest" width="978" height="614" />
+        <figcaption><span class="mono">fig. 5 · the fix</span>Per-minute estimates (grey), the fused geometric fix with its 1σ ellipse (star), and the received-level estimate (cross). The float started at the triangle.</figcaption>
+      </figure>
+      <div class="prose">
+        <p>The two methods agreed on bearing to within a degree and landed close together in range. That's a reasonable position from a single sensor, and the processing is light enough that it could run on the float in the future.</p>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="prose">
+        <h2>What limited it, and what's next</h2>
+        <p>Elevation was the weak link. The sensor's horizontal axes sit on soft, compliant suspensions, but the vertical axis needs a stiffer, spring-biased one to hold the sensor mass up against gravity. Vertical angles were noisier as a result, and because range comes from the vertical angle, so were the ranges.</p>
+        <p>I considered two other approaches. A Kalman filter tracking the whale over time didn't help here: a singing humpback moves slowly, so its track was smaller than the measurement noise. Triangulating from the float's own drift needs the float to move, and on this dive it drifted only about 100 m, which changed the bearing by about a degree. Both become useful for faster sources and longer deployments, and they're the natural next steps.</p>
+      </div>
+    </section>
+
+    <section class="p-outputs">
+      <h2>Papers, patents &amp; talks</h2>
+      <div class="cite"><span class="kind">expedition</span><div><p class="ttl">Autonomous, Directional Acoustic Profiling Float for Soundscape Characterization</p><p class="meta">NOAA Ocean Exploration · PI: K. Raghukumar, Integral Consulting · team includes <b>E. Barosin</b></p><a href="https://oceanexplorer.noaa.gov/expedition/24autonomous-acoustics/" target="_blank" rel="noopener">oceanexplorer.noaa.gov ↗</a></div></div>
+      <div class="cite"><span class="kind">talk</span><div><p class="ttl">Demonstration of a directional acoustic profiling float powered by ocean thermal energy conversion (invited)</p><p class="meta"><b>Barosin</b>, Raghukumar, Chamberlain, Chang, Chao, Griffin, Joseph, Mazzloff, Ryan · Acoustical Society of America, Philadelphia, PA · May 2026</p></div></div>
+      <div class="cite"><span class="kind">reference</span><div><p class="ttl">Displaying bioacoustic directional information from sonobuoys using “azigrams”</p><p class="meta">Thode, A. M., et al. (2019). <em>Journal of the Acoustical Society of America</em>, 146(1), 95–102.</p><a href="https://doi.org/10.1121/1.5114810" target="_blank" rel="noopener">doi:10.1121/1.5114810 ↗</a></div></div>
+    </section>
+
+    <div class="pager" role="navigation" aria-label="More projects">
+      <a href="uuv-sonar.html" class="glass"><span class="dir">← previous</span><p class="t">Finding lost fishing gear on offshore wind moorings</p></a>
+      <a href="seagrass.html" class="glass next"><span class="dir">next →</span><p class="t">Sound in seagrass meadows</p></a>
+    </div>
+  </div>
+</main>
+
+<div class="depth-pill" aria-hidden="true">400 m</div>
+
+<footer>
+  <p>© 2026 Emily Barosin</p>
+</footer>
+
+<script>
+(function () {
+  var DZ = 683, X0 = 70, YF = 220, YS = 40, PX_PER_KM = 41;   // 20 km across ~820 px
+  var input = document.getElementById('elev');
+  var ray = document.getElementById('ray'), whale = document.getElementById('whale'), drop = document.getElementById('drop');
+  var arc = document.getElementById('arc'), angLabel = document.getElementById('angLabel'), rLabel = document.getElementById('rLabel');
+  var rOut = document.getElementById('rOut'), sOut = document.getElementById('sOut');
+  function update() {
+    var g = +input.value, rad = g * Math.PI / 180;
+    var r = DZ / Math.tan(rad) / 1000;                            // km
+    var sens = DZ / Math.pow(Math.sin(rad), 2) * (0.1 * Math.PI / 180) / 1000;
+    var x = X0 + Math.min(r, 20) * PX_PER_KM;
+    ray.setAttribute('x2', x); whale.setAttribute('cx', x); drop.setAttribute('x1', x); drop.setAttribute('x2', x);
+    var a = Math.atan2(YF - YS, x - X0), R = 60;
+    arc.setAttribute('d', 'M' + (X0 + R) + ' ' + YF + ' A' + R + ' ' + R + ' 0 0 0 ' + (X0 + R * Math.cos(a)) + ' ' + (YF - R * Math.sin(a)));
+    angLabel.textContent = g.toFixed(1) + '°';
+    angLabel.setAttribute('x', X0 + R + 10);
+    rLabel.setAttribute('x', x - 8);
+    rLabel.textContent = r.toFixed(1) + ' km';
+    rOut.textContent = r.toFixed(1) + ' km';
+    sOut.textContent = (sens < 1 ? sens.toFixed(2) : sens.toFixed(1)) + ' km';
+  }
+  input.addEventListener('input', update);
+  update();
+})();
+</script>
+</body>
+</html>

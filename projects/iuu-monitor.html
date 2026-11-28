@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Listening for illegal fishing in marine protected areas · Emily Barosin</title>
+  <meta name="description" content="A small, efficient acoustic monitor that notices when a vessel comes into a protected area." />
+  <meta property="og:title" content="Listening for illegal fishing in marine protected areas · Emily Barosin" />
+  <meta property="og:description" content="A small, efficient acoustic monitor that notices when a vessel comes into a protected area." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&family=DM+Mono:wght@300;400;500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="project.css" />
+</head>
+<body class="zone-light">
+<div class="atmos" aria-hidden="true"></div>
+
+<nav>
+  <a href="../index.html" class="nav-name">Emily Barosin</a>
+  <a href="../index.html#research" class="nav-back">← Projects</a>
+</nav>
+
+<main>
+  <div class="container">
+    <header class="p-head">
+      <p class="depth-line"><b>80 m</b> projects · monitoring</p>
+      <h1>Listening for illegal fishing in marine protected areas</h1>
+      <p class="p-where">Integral Consulting · 2026</p>
+      <p class="p-lede">A low-cost hydrophone system that hears when a vessel comes into a protected area and emails someone on shore.</p>
+    </header>
+
+      <figure class="p-fig glass narrow">
+        <svg viewBox="0 0 400 260" role="img" aria-label="Diagram: a moored hydrophone and logger near the seafloor detecting engine and propeller noise from a fishing vessel at the surface">
+          <defs>
+          <linearGradient id="iuuWater" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#cfeae7"/>
+          <stop offset="1" stop-color="#5fa9ad"/>
+          </linearGradient>
+          </defs>
+          <rect width="400" height="260" fill="#f4fbfa"/>
+          <rect y="70" width="400" height="190" fill="url(#iuuWater)"/>
+          <path d="M0 70 Q20 64 40 70 T80 70 T120 70 T160 70 T200 70 T240 70 T280 70 T320 70 T360 70 T400 70" fill="none" stroke="#14505f" stroke-width="1.5"/>
+          <g stroke="#10232c" stroke-width="1.5" stroke-linejoin="round" fill="#f4fbfa">
+          <path d="M232 56 L322 56 L310 74 L242 74 Z"/>
+          <path d="M254 56 L254 41 L284 41 L290 56"/>
+          <path d="M270 41 L270 26 M270 30 L292 38" fill="none"/>
+          </g>
+          <g fill="none" stroke="#e0562a" stroke-width="1.4" stroke-linecap="round">
+          <path d="M298 88 Q286 98 298 108"/>
+          <path d="M288 92 Q264 114 286 136"/>
+          <path d="M274 98 Q234 134 266 168" opacity="0.8"/>
+          <path d="M258 104 Q204 152 238 200" opacity="0.6" stroke-dasharray="4 5"/>
+          </g>
+          <path d="M0 236 L400 236 L400 260 L0 260 Z" fill="#3f5f63" opacity="0.5"/>
+          <path d="M0 236 L400 236" stroke="#10232c" stroke-width="1.5"/>
+          <path d="M110 232 L110 130" stroke="#10232c" stroke-width="1" stroke-dasharray="3 3"/>
+          <circle cx="110" cy="124" r="7" fill="#f0b429" stroke="#10232c" stroke-width="1.2"/>
+          <rect x="99" y="160" width="22" height="32" rx="5" fill="#f4fbfa" stroke="#10232c" stroke-width="1.5"/>
+          <circle cx="110" cy="198" r="3" fill="#10232c"/>
+          <rect x="103" y="230" width="14" height="6" fill="#10232c"/>
+          <g font-family="DM Mono, monospace" font-size="10" fill="#10232c" letter-spacing="0.5">
+          <text x="130" y="170">HYDROPHONE +</text>
+          <text x="130" y="183">COTS LOGGER</text>
+          <text x="244" y="218" fill="#b33d17">ENGINE + PROP NOISE</text>
+          <text x="14" y="100" fill="#14505f">VESSEL DETECTION</text>
+          <text x="14" y="113" fill="#14505f">→ EMAIL ALERT</text>
+          <text x="320" y="252" fill="#f4fbfa">SEAFLOOR</text>
+          </g>
+          </svg>
+        <figcaption><span class="mono">fig. 1</span>System layout: one hydrophone, a lightweight detector, and an email alert when a vessel is heard.</figcaption>
+      </figure>
+
+    <div class="p-grid">
+      <article class="p-body">
+        <section>
+          <h2>The problem</h2>
+          <p>Illegal, unreported and unregulated (IUU) fishing threatens marine ecosystems, fisheries management and food security, and it happens in places that are hard to patrol. Many marine protected areas have no affordable way to know when a vessel comes in.</p>
+          <p>Vessels are loud underwater. Engines and propellers put sound into the water that a hydrophone can pick up at a distance, day or night.</p>
+        </section>
+        <section>
+          <h2>What I designed</h2>
+          <p>A deliberately low-cost passive acoustic monitoring system built from off-the-shelf parts. I wrote all of its software. A hydrophone streamed data in near real time, a detection algorithm I developed searched it for vessel noise, and an alert system emailed the user when a vessel was heard nearby.</p>
+          <p>The sites it was built for are coastal places with limited power and connectivity, so I designed the detector to be computationally light enough to run on modest hardware.</p>
+        </section>
+        <section>
+          <h2>Built to be maintained from shore</h2>
+          <p>A monitor in a remote place has to keep working without someone visiting it. I built tools to track the detector's health and performance over time, and a remote update system that let the user push new software from shore with one click. That way a detector could be retuned for a site's own background noise, or a new one added, such as a whale call detector, without retrieving the hardware.</p>
+        </section>
+        <section>
+          <h2>First field test</h2>
+          <p>We field-tested the system in Chile in 2026, working with Rodrigo Oyanedel of MAR FUTURA.</p>
+        </section>
+      </article>
+      <aside class="sheet glass">
+        <h3>Project sheet</h3>
+        <dl>
+          <dt>role</dt><dd>System architect; all software and detection algorithm development</dd>
+          <dt>with</dt><dd>Kaustubha Raghukumar, Frank Spada (Integral) · field partner Rodrigo Oyanedel (MAR FUTURA)</dd>
+          <dt>where</dt><dd>Integral Consulting · field test in Chile</dd>
+          <dt>when</dt><dd>2026</dd>
+          <dt>methods</dt><dd>passive acoustic monitoring · near-real-time vessel detection · lightweight detection algorithms · email alerting · detector health monitoring · remote software updates · COTS hardware</dd>
+        </dl>
+      </aside>
+    </div>
+
+    <section class="p-outputs">
+      <h2>More</h2>
+      <div class="cite"><span class="kind">post</span><div><p class="ttl">Heading to Chile for the first real-world test</p><p class="meta"><b>Barosin, E.</b> on LinkedIn, before the field test: the problem, the system, and what we were testing.</p><a href="https://lnkd.in/p/g6jQqrSC" target="_blank" rel="noopener">linkedin.com ↗</a></div></div>
+    </section>
+
+    <div class="pager" role="navigation" aria-label="More projects">
+      <a href="turbine-thesis.html" class="glass"><span class="dir">← previous</span><p class="t">Hearing blade damage in underwater turbines</p></a>
+      <a href="uuv-sonar.html" class="glass next"><span class="dir">next →</span><p class="t">Finding lost fishing gear on offshore wind moorings</p></a>
+    </div>
+  </div>
+</main>
+
+<div class="depth-pill" aria-hidden="true">80 m</div>
+
+<footer>
+  <p>© 2026 Emily Barosin</p>
+</footer>
+</body>
+</html>

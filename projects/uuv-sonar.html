@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finding lost fishing gear on offshore wind moorings · Emily Barosin</title>
+  <meta name="description" content="An autonomous underwater vehicle to search floating offshore wind moorings for snagged fishing gear, with a detector built on synthetic sonar data." />
+  <meta property="og:title" content="Finding lost fishing gear on offshore wind moorings · Emily Barosin" />
+  <meta property="og:description" content="An autonomous underwater vehicle to search floating offshore wind moorings for snagged fishing gear, with a detector built on synthetic sonar data." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&family=DM+Mono:wght@300;400;500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="project.css" />
+  <style>
+    .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; margin: 0 0 4.5rem; }
+    .step { padding: 1.4rem 1.4rem 1.3rem; }
+    .step .n { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
+    .step h3 { font-family: 'Fraunces', serif; font-size: 1.25rem; font-weight: 600; line-height: 1.25; margin: 0.4rem 0 0.6rem; }
+    .step p { font-size: 0.9rem; line-height: 1.65; color: var(--light-soft); }
+    .gallery { padding: 12px 12px 0.9rem; margin-bottom: 2rem; }
+    .duo { display: grid; gap: 12px; align-items: stretch; }
+    .duo.real { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr); }
+    .duo.synth { grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr); align-items: center; }
+    .duo img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+    .duo.synth img { height: auto; }
+    .gallery figcaption { font-size: 0.86rem; line-height: 1.5; color: var(--text-soft); padding: 0.85rem 0.3rem 0.1rem; }
+    .gallery figcaption .mono { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; display: block; margin-bottom: 0.2rem; color: var(--label); }
+    .gallery-wrap { margin-bottom: 4.5rem; }
+    @media (max-width: 860px) {
+      .steps { grid-template-columns: 1fr; }
+      .duo.real, .duo.synth { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="zone-deep">
+<div class="atmos" aria-hidden="true"></div>
+
+<nav>
+  <a href="../index.html" class="nav-name">Emily Barosin</a>
+  <a href="../index.html#research" class="nav-back">← Projects</a>
+</nav>
+
+<main>
+  <div class="container">
+    <header class="p-head">
+      <p class="depth-line"><b>400 m</b> projects · sonar</p>
+      <h1>Finding lost fishing gear on offshore wind moorings</h1>
+      <p class="p-where">Integral Consulting · technical lead, perception</p>
+      <p class="p-lede">An underwater vehicle to search wind farm moorings for snagged gear, and a detector that had to learn what that looks like without any real examples.</p>
+    </header>
+
+    <figure class="p-fig glass">
+      <svg viewBox="0 0 900 400" role="img" aria-label="Diagram: a floating wind turbine moored to the seafloor, with fishing gear snagged on one mooring line. An underwater vehicle below a surface vessel points its forward-looking sonar and camera at the line.">
+        <defs>
+          <linearGradient id="uSea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1f6b72"/>
+            <stop offset="0.5" stop-color="#0d3240"/>
+            <stop offset="1" stop-color="#061820"/>
+          </linearGradient>
+          <linearGradient id="uSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0a2530"/>
+            <stop offset="1" stop-color="#174a55"/>
+          </linearGradient>
+          <linearGradient id="uBeam" x1="1" y1="0" x2="0" y2="0">
+            <stop offset="0" stop-color="#f0b429" stop-opacity="0.55"/>
+            <stop offset="1" stop-color="#f0b429" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <rect width="900" height="400" fill="url(#uSea)"/>
+        <rect width="900" height="86" fill="url(#uSky)"/>
+        <path d="M0 86 Q22 81 45 86 T90 86 T135 86 T180 86 T225 86 T270 86 T315 86 T360 86 T405 86 T450 86 T495 86 T540 86 T585 86 T630 86 T675 86 T720 86 T765 86 T810 86 T855 86 T900 86" fill="none" stroke="#7fd4d8" stroke-width="1.2" opacity="0.8"/>
+
+        <!-- floating turbine -->
+        <g stroke="#e9f3f1" stroke-linecap="round" fill="none">
+          <path d="M250 98 L250 34" stroke-width="3"/>
+          <path d="M250 34 L250 10 M250 34 L229 47 M250 34 L271 47" stroke-width="2"/>
+          <path d="M226 98 L274 98 L268 128 L232 128 Z" fill="#e9f3f1" stroke-width="1.5"/>
+          <circle cx="250" cy="34" r="3.5" fill="#e9f3f1"/>
+        </g>
+        <!-- mooring lines -->
+        <g fill="none" stroke="#a3d3cf" stroke-width="1.4" opacity="0.85">
+          <path d="M236 128 Q170 290 70 362"/>
+          <path d="M264 128 Q330 290 430 362"/>
+        </g>
+        <g fill="#a3d3cf"><rect x="62" y="360" width="16" height="7"/><rect x="422" y="360" width="16" height="7"/></g>
+        <!-- snagged gear -->
+        <g fill="none" stroke="#e0562a" stroke-width="1.6" stroke-linecap="round">
+          <path d="M318 232 q-10 6 -2 12 q10 6 -4 12 q-12 5 2 10 q12 4 -2 10"/>
+          <path d="M324 226 q14 2 8 12 q-6 10 8 14 q12 3 4 14"/>
+          <path d="M313 250 q-14 -2 -18 8 q-3 10 -16 10"/>
+        </g>
+        <circle cx="278" cy="269" r="4" fill="#e0562a"/>
+        <path d="M330 150 L322 222" stroke="#e0562a" stroke-width="1" opacity="0.7"/>
+
+        <!-- USV -->
+        <g stroke="#e9f3f1" stroke-width="1.5" fill="#0a2530" stroke-linejoin="round">
+          <path d="M640 82 L720 82 L712 94 L648 94 Z"/>
+          <path d="M676 82 L676 64 M668 64 L684 64"/>
+        </g>
+        <path d="M680 94 Q660 160 612 214" fill="none" stroke="#7fd4d8" stroke-width="1" stroke-dasharray="3 4" opacity="0.7"/>
+        <!-- UUV with sonar + camera -->
+        <path d="M560 230 L250 150 L250 330 Z" fill="url(#uBeam)"/>
+        <g>
+          <rect x="560" y="218" width="92" height="24" rx="12" fill="#f0b429"/>
+          <path d="M652 222 L670 214 L670 246 L652 238 Z" fill="#f0b429"/>
+          <circle cx="566" cy="230" r="5" fill="#0a2530"/>
+        </g>
+
+        <g font-family="DM Mono, monospace" font-size="11" letter-spacing="0.8" fill="#e9f3f1">
+          <text x="290" y="52">FLOATING WIND PLATFORM</text>
+          <text x="300" y="118" fill="#e0562a">FISHING GEAR SNAGGED</text>
+          <text x="300" y="132" fill="#e0562a">ON A MOORING LINE</text>
+          <text x="736" y="72">USV (DOCK)</text>
+          <text x="590" y="272" fill="#f0b429">UUV</text>
+          <text x="590" y="287" fill="#f0b429" opacity="0.85">FORWARD-LOOKING SONAR</text>
+          <text x="590" y="302" fill="#f0b429" opacity="0.85">+ CAMERA</text>
+          <text x="760" y="388" opacity="0.6">SEAFLOOR</text>
+        </g>
+        <path d="M0 366 Q225 358 450 368 T900 362 L900 400 L0 400 Z" fill="#040f14" opacity="0.7"/>
+      </svg>
+      <figcaption><span class="mono">fig. 1 · not to scale</span>The concept: in a high-risk period, the vehicle would leave its surface dock and scan the mooring lines with sonar and a camera.</figcaption>
+    </figure>
+
+    <div class="p-grid">
+      <article class="p-body">
+        <section>
+          <h2>Why</h2>
+          <p>California is planning floating offshore wind farms, held in place by long mooring lines. Lost fishing gear can snag on those lines and become an entanglement hazard for whales and other protected species. Finding and dealing with it will matter for permits, and for the public's confidence that the farms are being run responsibly.</p>
+        </section>
+        <section>
+          <h2>What I worked on</h2>
+          <p>I led the perception side: the model that would look at the vehicle's sensor streams and decide whether there was gear on the line. It fused the forward-looking sonar and camera with the vehicle's own navigation data, so each detection came with where the vehicle was and which way it was looking.</p>
+        </section>
+        <section>
+          <h2>Training without real data</h2>
+          <p>Floating wind farms haven't been built at scale yet, so there is no sonar footage of gear caught on their moorings. We built the training set two ways.</p>
+          <p><strong>Real gear, real sonar.</strong> Lost gear collected on beach surveys in Humboldt County was rigged in the water off Santa Cruz and imaged with the vehicle's sonar, to learn what crab pot lines and shell-fouled rope actually look like to it.</p>
+          <p><strong>Synthetic scenes.</strong> Scenes such as a mooring line with a crab pot line wrapped around it were modeled in Blender, with the vehicle and its sonar placed in the scene, then converted to sonar images in Python using a physics-based model of how the sonar forms an image. Varying the scene gave as many labeled examples as the detector needed.</p>
+        </section>
+      </article>
+      <aside class="sheet glass">
+        <h3>Project sheet</h3>
+        <dl>
+          <dt>role</dt><dd>Technical lead for the perception model; presented the work at State of the Science 2026</dd>
+          <dt>where</dt><dd>Integral Consulting</dd>
+          <dt>platform</dt><dd>UUV with forward-looking sonar and a camera, docked to an uncrewed surface vessel</dd>
+          <dt>methods</dt><dd>sensor fusion · object detection · synthetic data generation · physics-based sonar image formation · image processing</dd>
+          <dt>tools</dt><dd>Python · TensorFlow · Blender</dd>
+        </dl>
+      </aside>
+    </div>
+
+    <div class="gallery-wrap">
+      <figure class="gallery glass">
+        <div class="duo real">
+          <img src="../gear-photo.jpg" alt="A coil of fouled crab pot line covered in mussels and growth, hanging over the side of a small boat" />
+          <img src="../gear-sonar.jpg" alt="Forward-looking sonar image of shell-fouled rope in Santa Cruz Harbor; the rope and individual shell segments appear as bright returns" />
+        </div>
+        <figcaption><span class="mono">fig. 2 · real gear</span>Fouled crab pot line from a Humboldt County beach survey, and a sonar image of shell-fouled rope rigged as a mock fouled mooring in Santa Cruz Harbor. Each cluster of shells shows up as its own bright return.</figcaption>
+      </figure>
+      <figure class="gallery glass">
+        <div class="duo synth">
+          <img src="../gear-blender-detail.jpg" alt="Blender model of a crab pot line tangled around a vertical mooring line" />
+          <img src="../gear-synthetic.jpg" alt="Two synthetic forward-looking sonar images of the modeled scene: the mooring line alone, and the mooring line with gear wrapped around it" />
+        </div>
+        <figcaption><span class="mono">fig. 3 · synthetic gear</span>A crab pot line tangled on a mooring, modeled in Blender, and the synthetic sonar images rendered from the scene without and with the gear.</figcaption>
+      </figure>
+    </div>
+
+    <div class="steps">
+      <div class="step glass"><p class="n">01 · when to look</p><h3>Flag the high-risk periods</h3><p>An alert system would combine whale calls picked up by hydrophones, seasonal migration and feeding periods, storms, fishing activity, and ocean-model tracking of drifting gear.</p></div>
+      <div class="step glass"><p class="n">02 · where to look</p><h3>Send the vehicle out</h3><p>During those periods the UUV would leave its dock on a surface vessel and search the lease area's moorings with sonar and a camera.</p></div>
+      <div class="step glass"><p class="n">03 · what it found</p><h3>Detect the gear</h3><p>A model trained to recognize lost fishing gear would fuse the sensor streams and report where the entanglement risks were.</p></div>
+    </div>
+
+    <section class="p-outputs">
+      <h2>Papers, patents &amp; talks</h2>
+      <div class="cite"><span class="kind">poster</span><div><p class="ttl">Development of an autonomous detection and mitigation framework for entanglements around offshore wind farms</p><p class="meta">Raghukumar, <b>Barosin</b>, Chang, O'Brien, Voorakkara, Kramer, Escajeda, Chamberlain · State of the Science on Offshore Energy, Wildlife, and Fisheries, Stony Brook University · Jun 2026</p></div></div>
+    </section>
+
+    <div class="pager" role="navigation" aria-label="More projects">
+      <a href="iuu-monitor.html" class="glass"><span class="dir">← previous</span><p class="t">Listening for illegal fishing in marine protected areas</p></a>
+      <a href="otec-float.html" class="glass next"><span class="dir">next →</span><p class="t">A directional acoustic profiling float</p></a>
+    </div>
+  </div>
+</main>
+
+<div class="depth-pill" aria-hidden="true">400 m</div>
+
+<footer>
+  <p>© 2026 Emily Barosin</p>
+</footer>
+</body>
+</html>

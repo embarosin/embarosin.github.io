@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A vertical-axis tidal turbine · Emily Barosin</title>
+  <meta name="description" content="A small tidal turbine for oyster farms in slow water. I led the CFD modeling in Ansys Fluent and the testing, from a hand-towed pool rig to the UNH tow tank." />
+  <meta property="og:title" content="A vertical-axis tidal turbine · Emily Barosin" />
+  <meta property="og:description" content="A small tidal turbine for oyster farms in slow water. I led the CFD modeling in Ansys Fluent and the testing, from a hand-towed pool rig to the UNH tow tank." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&family=DM+Mono:wght@300;400;500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="project.css" />
+  <style>
+    .prose { max-width: 68ch; }
+    .prose h2 {
+      font-family: 'DM Mono', monospace; font-size: 0.66rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 400;
+      color: var(--label); margin-bottom: 0.8rem; padding-left: 1.2rem; border-left: 2px solid var(--accent);
+    }
+    .prose p { font-size: 1.02rem; line-height: 1.85; color: var(--text-soft); margin-bottom: 1rem; }
+    .prose strong { color: var(--light); font-weight: 600; }
+    .block { padding-bottom: 4.5rem; }
+    .field-title { font-family: 'Fraunces', serif; font-size: clamp(1.6rem, 2.6vw, 2.1rem); font-weight: 600; line-height: 1.15; margin: 0.4rem 0 1rem; color: var(--light); }
+
+    .hero-pair { display: grid; grid-template-columns: minmax(0, 1.67fr) minmax(0, 0.785fr); gap: 12px; }
+    .hero-pair img { width: 100%; height: auto; }
+    .side { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2.4rem; align-items: start; margin-top: 1.6rem; }
+    .side .p-fig { margin-bottom: 0; }
+    .wide-plot img { background: #fff; }
+
+    .numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; margin: 1.6rem 0 1.4rem; }
+    .num { padding: 1.2rem 1.3rem; }
+    .num b { display: block; font-family: 'Fraunces', serif; font-size: 2rem; font-weight: 600; line-height: 1; color: var(--gold); }
+    .num span { display: block; font-size: 0.84rem; line-height: 1.5; color: var(--text-soft); margin-top: 0.5rem; }
+
+    .pitch { width: 100%; border-collapse: collapse; margin: 0.6rem 0 1.4rem; max-width: 560px; font-family: 'DM Mono', monospace; font-size: 0.78rem; }
+    .pitch th, .pitch td { padding: 0.5rem 0.4rem; text-align: center; border-bottom: 1px solid var(--rule); }
+    .pitch th { font-weight: 400; color: var(--cyan); letter-spacing: 0.08em; }
+    .pitch td { color: var(--light-soft); }
+    .pitch .best { color: var(--gold); font-weight: 500; }
+    .pitch-cap { font-size: 0.82rem; color: var(--text-soft); margin-top: -0.6rem; margin-bottom: 1.4rem; }
+
+    @media (max-width: 860px) {
+      .hero-pair, .side { grid-template-columns: 1fr; }
+      .numbers { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="zone-deep">
+<div class="atmos" aria-hidden="true"></div>
+
+<nav>
+  <a href="../index.html" class="nav-name">Emily Barosin</a>
+  <a href="../index.html#research" class="nav-back">← Projects</a>
+</nav>
+
+<main>
+  <div class="container">
+    <header class="p-head">
+      <p class="depth-line"><b>400 m</b> projects · marine energy</p>
+      <h1>A vertical-axis tidal turbine</h1>
+      <p class="p-where">Dartmouth engineering capstone · Marine Energy Collegiate Competition 2024–2025 · team founder &amp; computational lead</p>
+      <p class="p-lede">A small tidal turbine that mounts on a dock piling and makes power in the slow water around oyster farms. I started the project, then led the CFD modeling and the testing.</p>
+    </header>
+
+    <figure class="p-fig glass narrow">
+      <img src="../vatt.png" alt="The Dartmouth team with their vertical-axis tidal turbine in the UNH Chase Ocean Engineering Lab" width="1269" height="952" />
+      <figcaption><span class="mono">fig. 1 · the turbine</span>The team with the turbine at UNH's Chase Ocean Engineering Lab.</figcaption>
+    </figure>
+
+    <div class="p-grid">
+      <article class="p-body">
+        <section>
+          <h2>Getting started</h2>
+          <p>Dartmouth hadn't entered the Department of Energy's Marine Energy Collegiate Competition in over five years. I applied, put together a team of five, and made the project our engineering capstone, so it ran as a two-term design course with a faculty advisor. Once the work was underway, I took the computational lead role.</p>
+        </section>
+        <section>
+          <h2>Why oyster farms</h2>
+          <p>Oyster hatcheries use a lot of energy: they pump and heat seawater around the clock. One we visited in Massachusetts used about 1,000 kWh a day. They also sit right on the water, often next to docks. The catch is that the water there moves slowly. We measured about 0.3 m/s at that hatchery, and a farm in Maine saw about 0.64 m/s, far below the speeds most tidal turbines are designed for.</p>
+        </section>
+        <section>
+          <h2>The design</h2>
+          <p>The team settled on a three-blade H-Darrieus turbine, a vertical-axis design that takes flow from any direction. It used an S-1046 foil with a 9 in chord at a fixed +2° pitch, and modular aluminum caps so it could be assembled and repaired by hand. My part was modeling how it would perform and then testing it.</p>
+        </section>
+      </article>
+      <aside class="sheet glass">
+        <h3>Project sheet</h3>
+        <dl>
+          <dt>role</dt><dd>Founded the team and entered the competition; computational lead for CFD modeling and testing</dd>
+          <dt>team</dt><dd>Daisy Granholm, Kieran Norton, Ulysses Brenzel, Emily Barosin, Elaine Sarazen</dd>
+          <dt>advisor</dt><dd>Colin Meyer</dd>
+          <dt>award</dt><dd>$20,000, DOE Water Power Technologies Office</dd>
+          <dt>methods</dt><dd>2D steady &amp; transient CFD · sliding mesh · turbulence model comparison · test rig design · sensor calibration · video-based RPM</dd>
+          <dt>tools</dt><dd>Ansys Fluent · MATLAB</dd>
+        </dl>
+      </aside>
+    </div>
+
+    <section class="block">
+      <div class="prose">
+        <h2>Modeling in Ansys Fluent</h2>
+        <p class="field-title">Finding the pitch, then the power</p>
+        <p>I started with a 2D steady model of the three blades, rotated through a third of a turn in 30° steps, and computed the torque about the shaft at six blade pitch angles. +2° came out slightly ahead, which matched the literature the design was based on:</p>
+      </div>
+      <table class="pitch">
+        <thead><tr><th>pitch</th><th>−10°</th><th>−5°</th><th>−2°</th><th>+2°</th><th>+5°</th><th>+10°</th></tr></thead>
+        <tbody><tr><td>avg. moment</td><td>2.32</td><td>2.82</td><td>2.80</td><td class="best">2.95</td><td>2.40</td><td>2.79</td></tr></tbody>
+      </table>
+      <p class="pitch-cap">Average moment from the steady model, in model units.</p>
+      <div class="prose">
+        <p>A steady model can't capture a rotor that is constantly changing its angle to the flow, so I built a transient model with a rotating, sliding-mesh domain. I tested its sensitivity before trusting it: refining the mesh didn't change the result, but the time step did, so I brought it down to 0.003 s and ran enough steps for 5–10 full rotations. I also compared two turbulence models, RNG k-ε and SST k-ω. SST k-ω is better suited to flow around rotating blades and gave consistently higher torque. With it, the prototype came out at about 50 W in 0.6 m/s flow.</p>
+      </div>
+      <figure class="p-fig glass" style="margin-top:1.6rem">
+        <img src="../vatt-cfd.jpg" alt="Ansys Fluent velocity magnitude contour: three blade sections in a horizontal flow, with a slow wake trailing to the right" width="1600" height="823" />
+        <figcaption><span class="mono">fig. 2 · velocity around the rotor</span>Flow speed around the three blades in the 2D model. The blue band trailing to the right is the slowed water in the turbine's wake.</figcaption>
+      </figure>
+    </section>
+
+    <section class="block">
+      <div class="prose">
+        <h2>Testing</h2>
+        <p class="field-title">A hand-towed rig in the college pool</p>
+        <p>Before the tow tank, we wanted a check on the turbine and on our data processing. We built a rig like UNH's test bed out of aluminum extrusion, with a torque transducer, an accelerometer and a camera, and two of us walked it 25 ft through the Dartmouth pool at a steady depth. Ten runs gave six usable ones.</p>
+      </div>
+      <div class="side">
+        <figure class="p-fig glass">
+          <img src="../vatt-pool-rig.jpg" alt="The pool test rig: an aluminum frame holding the turbine below a gearbox, torque transducer, couplers, mounted bearing and accelerometer, each labeled" width="900" height="979" />
+          <figcaption><span class="mono">fig. 3 · the pool rig</span>Turbine, shaft couplers, torque transducer, gearbox and accelerometer on a frame towed by hand.</figcaption>
+        </figure>
+        <div class="prose">
+          <p>The torque transducer slipped against its coupler and didn't record usable data, so I worked around it. I got tow speed by integrating the accelerometer and RPM by timing each blade pass in the video, then estimated torque from those using an assumed power coefficient.</p>
+          <p>The tip speed ratio held at 2.89–2.91, close to the 3 we had assumed. Extrapolated to the 0.64 m/s of the Maine site, torque came out at 5.0 Nm, close to our hand estimate of 5.3 Nm. The 2D CFD model predicted only about 3.8 Nm, so it was underestimating, which was the next thing to work out.</p>
+        </div>
+      </div>
+      <div class="numbers">
+        <div class="num glass"><b>2.9</b><span>tip speed ratio, steady across runs (3 assumed)</span></div>
+        <div class="num glass"><b>5.0 Nm</b><span>torque at 0.64 m/s from pool data, vs. 5.3 Nm by hand calculation</span></div>
+        <div class="num glass"><b>~3.8 Nm</b><span>torque from the 2D CFD model, low by about a quarter</span></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="prose">
+        <h2>The tow tank</h2>
+        <p>I wrote the test protocol for the turbine test bed in UNH's Chase Ocean Engineering Lab tow tank, which measures torque, rotor speed, drag and inflow. The plan was tow speeds from 0.4 to 1.8 m/s at four pitch angles, starting with empty-tank calibration runs. I then coordinated Phase I testing there and evaluated the turbine's performance and structural health from the test data and the CFD.</p>
+      </div>
+    </section>
+
+    <section class="p-outputs">
+      <h2>Papers, patents &amp; talks</h2>
+      <div class="cite"><span class="kind">report</span><div><p class="ttl">Marine Power Vertical Axis Tidal Turbine</p><p class="meta">Granholm, D., Norton, K., Brenzel, U., <b>Barosin, E.</b> &amp; Sarazen, E. (2025). ENGS 89/90 Reports, 87. Dartmouth Digital Commons.</p><a href="https://digitalcommons.dartmouth.edu/engs89_90/87" target="_blank" rel="noopener">digitalcommons.dartmouth.edu ↗</a></div></div>
+    </section>
+
+    <div class="pager" role="navigation" aria-label="More projects">
+      <a href="seagrass.html" class="glass"><span class="dir">← previous</span><p class="t">Sound in seagrass meadows</p></a>
+      <a href="surf-forecasts.html" class="glass next"><span class="dir">next →</span><p class="t">Machine learning for surf forecasts</p></a>
+    </div>
+  </div>
+</main>
+
+<div class="depth-pill" aria-hidden="true">400 m</div>
+
+<footer>
+  <p>© 2026 Emily Barosin</p>
+</footer>
+</body>
+</html>

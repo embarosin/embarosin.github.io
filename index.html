@@ -3,1252 +3,1433 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Emily Barosin — Ocean Acoustics</title>
+  <title>Emily Barosin · Acoustics &amp; Signal Processing</title>
+  <meta name="description" content="Emily Barosin, acoustics engineer. Signal processing and machine learning for acoustic vector sensors, passive acoustic monitoring, and machine listening." />
+  <meta property="og:title" content="Emily Barosin · Acoustics &amp; Signal Processing" />
+  <meta property="og:description" content="Signal processing and machine learning for sensors that listen: directional filtering, source localization, and acoustic fault detection." />
+  <meta property="og:image" content="https://embarosin.github.io/avs-visualization.png" />
+  <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,300;1,9..144,400;1,9..144,600&family=Caveat:wght@400;500;600;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&family=DM+Mono:wght@300;400;500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --paper: #f6f1e4;
-      --paper-deep: #efe7d3;
-      --card: #fffdf6;
-      --ink: #1d2b36;
-      --ink-soft: #3b4c58;
-      --pencil: #64747d;
+      --ink: #10232c;
+      --ink-soft: #34505b;
+      --muted: #5b7680;
       --ocean: #14505f;
       --teal: #2b8a8f;
       --coral: #e0562a;
       --gold: #f0b429;
-      --violet: #6b4f9e;
-      --tape: rgba(238, 221, 173, 0.6);
-      --tape-teal: rgba(43, 138, 143, 0.3);
+      --cyan: #7fd4d8;
+      --light: #e9f3f1;
+      --light-soft: rgba(233, 243, 241, 0.74);
+      --light-faint: rgba(233, 243, 241, 0.5);
+
+      /* depth stops, surface → seafloor */
+      --d0: #f4fbfa;
+      --d0b: #e4f4f1;
+      --d1: #d4ede9;
+      --d2: #bfe3df;
+      --d3: #a3d3cf;
+      --d4: #123f4b;
+      --d5: #0d3240;
+      --d6: #0a2530;
+      --d7: #071b23;
+      --d8: #040f14;
+      --d9: #02080b;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html { scroll-behavior: smooth; }
-
+    html { scroll-behavior: smooth; background: var(--d9); }
     body {
-      background: var(--paper);
+      background: var(--d0);
       color: var(--ink);
       font-family: 'DM Sans', sans-serif;
-      font-weight: 400;
       overflow-x: hidden;
       position: relative;
     }
+    ::selection { background: rgba(43, 138, 143, 0.35); }
+    a { color: inherit; }
+    img { max-width: 100%; }
+    .mono { font-family: 'DM Mono', monospace; }
 
-    /* paper grain over everything */
-    body::after {
-      content: '';
-      position: fixed; inset: 0;
-      z-index: 999;
-      pointer-events: none;
-      opacity: 0.55;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.22 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.9s ease, transform 0.9s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+
+    /* panels: frosted glass in sunlit water, dark glass at depth */
+    .glass {
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(16, 35, 44, 0.1);
+      border-radius: 14px;
+      box-shadow: 0 12px 34px rgba(20, 80, 95, 0.12);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .deep-zone .glass {
+      background: rgba(233, 243, 241, 0.045);
+      border-color: rgba(233, 243, 241, 0.14);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
     }
 
-    ::selection { background: rgba(240, 180, 41, 0.55); }
-
-    /* ───────────────────── shared scrapbook bits ───────────────────── */
-
-    .hand { font-family: 'Caveat', cursive; }
-
-    .tape {
-      position: absolute;
-      width: 96px; height: 27px;
-      background: var(--tape);
-      box-shadow: 0 1px 4px rgba(29, 43, 54, 0.18);
-      clip-path: polygon(2% 8%, 98% 0%, 100% 88%, 97% 100%, 3% 96%, 0% 14%);
-      z-index: 3;
-      pointer-events: none;
-    }
-    .tape.teal { background: var(--tape-teal); }
-    .tape.top-center { top: -14px; left: 50%; transform: translateX(-50%) rotate(-3deg); }
-    .tape.top-left { top: -12px; left: -26px; transform: rotate(-38deg); }
-    .tape.top-right { top: -12px; right: -26px; transform: rotate(38deg); }
-
-    .sketch-border {
-      border: 2px solid var(--ink);
-      border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
-    }
-
-    .highlight {
-      background: linear-gradient(100deg,
-        rgba(240, 180, 41, 0) 0.8%,
-        rgba(240, 180, 41, 0.65) 3%,
-        rgba(240, 180, 41, 0.45) 55%,
-        rgba(240, 180, 41, 0.62) 96%,
-        rgba(240, 180, 41, 0) 99%);
-      padding: 0.05em 0.25em;
-      border-radius: 0.4em 0.2em 0.5em 0.2em;
-      -webkit-box-decoration-break: clone;
-      box-decoration-break: clone;
-    }
-    .highlight.teal {
-      background: linear-gradient(100deg,
-        rgba(43, 138, 143, 0) 0.8%,
-        rgba(43, 138, 143, 0.4) 3%,
-        rgba(43, 138, 143, 0.28) 55%,
-        rgba(43, 138, 143, 0.4) 96%,
-        rgba(43, 138, 143, 0) 99%);
-    }
-
-    .annotation {
-      font-family: 'Caveat', cursive;
-      font-size: 1.25rem;
-      line-height: 1.2;
-      color: var(--ink-soft);
-    }
-    .annotation.coral { color: var(--coral); }
-    .annotation.teal { color: var(--ocean); }
-
-    .splash {
-      position: absolute;
-      pointer-events: none;
-      mix-blend-mode: multiply;
-      z-index: 0;
-    }
-
-    /* hand-drawn waveform strips (filled by JS) */
-    .waveform {
-      display: flex;
-      align-items: center;
-      gap: 3px;
-      height: 64px;
-      overflow: hidden;
-    }
-    .waveform i {
-      flex: 1 0 auto;
-      width: 3px;
-      border-radius: 2px;
-      background: var(--ink);
-      opacity: 0.75;
-    }
-    .waveform i.hot { background: var(--coral); opacity: 0.9; }
-    .waveform i.warm { background: var(--gold); opacity: 0.9; }
-
-    /* scroll reveal */
-    .reveal { opacity: 0; transform: translateY(26px) rotate(0.4deg); transition: opacity 0.7s ease, transform 0.7s ease; }
-    .reveal.in { opacity: 1; transform: translateY(0) rotate(0deg); }
-    @media (prefers-reduced-motion: reduce) {
-      .reveal { opacity: 1; transform: none; transition: none; }
-      * { animation: none !important; }
-    }
-
-    /* ───────────────────── nav ───────────────────── */
+    /* ───────────── nav ───────────── */
     nav {
       position: fixed; top: 0; left: 0; right: 0; z-index: 100;
       display: flex; justify-content: space-between; align-items: center;
-      padding: 0.9rem 3rem;
-      background: rgba(246, 241, 228, 0.9);
-      backdrop-filter: blur(10px);
-      border-bottom: 2px solid rgba(29, 43, 54, 0.85);
+      padding: 0.95rem 3rem;
+      background: rgba(244, 251, 250, 0.72);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(16, 35, 44, 0.12);
+      transition: background 0.5s ease, border-color 0.5s ease;
     }
     .nav-name {
-      font-family: 'Caveat', cursive;
-      font-weight: 700;
-      font-size: 1.55rem;
-      color: var(--ink);
-      display: flex; align-items: baseline; gap: 0.6rem;
-      text-decoration: none;
+      font-family: 'Fraunces', serif; font-weight: 600; font-size: 1.2rem;
+      text-decoration: none; color: var(--ink); white-space: nowrap;
+      transition: color 0.5s ease;
     }
-    .nav-name svg { width: 44px; height: 16px; overflow: visible; }
-    .nav-links { display: flex; gap: 1.8rem; list-style: none; }
+    .nav-links { display: flex; gap: 1.6rem; list-style: none; }
     .nav-links a {
+      font-family: 'DM Mono', monospace; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--ink); text-decoration: none; opacity: 0.65;
+      transition: color 0.5s ease, opacity 0.2s;
+      padding-bottom: 3px; border-bottom: 1.5px solid transparent;
+    }
+    .nav-links a:hover, .nav-links a.active { opacity: 1; border-color: var(--coral); }
+    body.deep nav { background: rgba(7, 27, 35, 0.72); border-color: rgba(233, 243, 241, 0.12); }
+    body.deep .nav-name, body.deep .nav-links a { color: var(--light); }
+    body.deep .nav-links a:hover, body.deep .nav-links a.active { border-color: var(--gold); }
+
+    /* ───────────── depth gauge ───────────── */
+    .gauge {
+      position: fixed; right: 22px; top: 50%;
+      transform: translateY(-46%);
+      z-index: 50; width: 100px; height: 58vh;
+      pointer-events: none; color: var(--ink);
       font-family: 'DM Mono', monospace;
-      font-size: 0.72rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--ink);
-      text-decoration: none;
-      opacity: 0.7;
-      padding-bottom: 2px;
+      transition: color 0.6s ease;
     }
-    .nav-links a:hover {
-      opacity: 1;
-      color: var(--coral);
-      text-decoration: underline wavy var(--coral) 1.5px;
-      text-underline-offset: 5px;
+    body.deep .gauge { color: var(--light); }
+    .gauge-track { position: absolute; right: 8px; top: 0; bottom: 0; width: 1px; background: currentColor; opacity: 0.3; }
+    .gauge-fill {
+      position: absolute; right: 7px; top: 0; width: 3px; height: 0;
+      background: linear-gradient(180deg, var(--teal), var(--coral));
+      border-radius: 2px;
     }
+    .gauge-tick {
+      position: absolute; right: 0;
+      display: flex; align-items: center; gap: 6px;
+      transform: translateY(-50%);
+      font-size: 0.54rem; letter-spacing: 0.08em; text-transform: uppercase;
+      opacity: 0.55; white-space: nowrap;
+    }
+    .gauge-tick::after { content: ''; width: 14px; height: 1px; background: currentColor; }
+    .gauge-tick i { font-style: normal; opacity: 0.7; }
+    .gauge-marker {
+      position: absolute; right: 3px;
+      width: 11px; height: 11px; border-radius: 50%;
+      background: var(--coral);
+      box-shadow: 0 0 0 4px rgba(224, 86, 42, 0.2), 0 0 14px rgba(224, 86, 42, 0.6);
+      transform: translateY(-50%);
+    }
+    .gauge-readout { position: absolute; right: 0; top: calc(100% + 14px); font-size: 0.7rem; letter-spacing: 0.06em; white-space: nowrap; }
+    .gauge-readout b { font-weight: 500; font-size: 0.95rem; }
+    .depth-pill {
+      display: none;
+      position: fixed; right: 14px; bottom: 14px; z-index: 50;
+      font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.06em;
+      padding: 0.4rem 0.75rem;
+      border: 1px solid currentColor; border-radius: 999px;
+      background: rgba(244, 251, 250, 0.85); color: var(--ink);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      pointer-events: none;
+      transition: background 0.5s, color 0.5s;
+    }
+    body.deep .depth-pill { background: rgba(7, 27, 35, 0.85); color: var(--light); }
 
-    /* ───────────────────── hero ───────────────────── */
-    #hero {
-      min-height: 100vh;
-      position: relative;
-      display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-      align-items: center;
-      gap: 2rem;
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 8rem 3rem 6.5rem;
-    }
-    .splash-hero-1 { top: 6%; left: -12%; width: 620px; opacity: 0.9; }
-    .splash-hero-2 { bottom: 4%; right: -8%; width: 520px; opacity: 0.85; }
-    .splash-hero-3 { top: 46%; left: 38%; width: 300px; opacity: 0.8; }
+    #snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; opacity: 0; }
 
-    .hero-left { position: relative; z-index: 2; }
-    .hero-eyebrow {
-      font-family: 'Caveat', cursive;
-      font-size: 1.6rem;
-      font-weight: 600;
-      color: var(--ocean);
-      margin-bottom: 0.8rem;
-      transform: rotate(-1.5deg);
-      display: inline-block;
+    /* ───────────── sections base ───────────── */
+    section { padding: 7rem 0; position: relative; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 3rem; position: relative; z-index: 2; }
+    .section-head { position: relative; margin-bottom: 3.4rem; }
+    .depth-line {
+      display: flex; align-items: center; gap: 1rem;
+      font-family: 'DM Mono', monospace; font-size: 0.66rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--ocean); margin-bottom: 1.4rem;
     }
-    h1 {
-      font-family: 'Fraunces', serif;
-      font-optical-sizing: auto;
-      font-size: clamp(3.4rem, 7.5vw, 6.4rem);
-      font-weight: 600;
-      line-height: 0.98;
-      color: var(--ink);
-      margin-bottom: 1.6rem;
-      position: relative;
-    }
-    h1 em {
-      font-style: italic;
-      font-weight: 400;
-      color: var(--coral);
-    }
-    .hero-wave-svg {
-      display: block;
-      width: min(420px, 90%);
-      height: 44px;
-      margin: -0.4rem 0 1.4rem;
-      overflow: visible;
-    }
-    .hero-wave-svg path {
-      fill: none;
-      stroke: var(--ocean);
-      stroke-width: 2.5;
-      stroke-linecap: round;
-      stroke-dasharray: 1200;
-      stroke-dashoffset: 1200;
-      animation: drawWave 2.8s 0.5s ease forwards;
-    }
-    @keyframes drawWave { to { stroke-dashoffset: 0; } }
-    .hero-wave-label {
-      font-family: 'DM Mono', monospace;
-      font-size: 0.6rem;
-      letter-spacing: 0.1em;
-      fill: var(--pencil);
-    }
-    .hero-tagline {
-      font-size: 1.02rem;
-      color: var(--ink-soft);
-      line-height: 1.75;
-      max-width: 46ch;
-      margin-bottom: 2.2rem;
-    }
-    .hero-cta {
-      display: inline-block;
-      font-family: 'DM Mono', monospace;
-      font-size: 0.75rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--ink);
-      background: var(--card);
-      padding: 0.85rem 1.9rem;
-      text-decoration: none;
-      border: 2px solid var(--ink);
-      border-radius: 225px 16px 225px 16px / 16px 205px 16px 255px;
-      box-shadow: 3px 3px 0 rgba(29, 43, 54, 0.85);
-      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
-    }
-    .hero-cta:hover {
-      background: var(--gold);
-      transform: translate(-1px, -2px) rotate(-0.5deg);
-      box-shadow: 5px 5px 0 rgba(29, 43, 54, 0.85);
-    }
-
-    .hero-right {
-      position: relative; z-index: 2;
-      display: flex; align-items: center; justify-content: center;
-      padding: 2rem 0;
-    }
-    .polaroid {
-      position: relative;
-      background: var(--card);
-      padding: 14px 14px 0;
-      box-shadow: 0 10px 30px rgba(29, 43, 54, 0.22);
-      transform: rotate(2.5deg);
-      transition: transform 0.3s ease;
-    }
-    .polaroid:hover { transform: rotate(0.5deg) scale(1.015); }
-    .polaroid img { display: block; width: 100%; height: auto; }
-    .polaroid figcaption {
-      font-family: 'Caveat', cursive;
-      font-size: 1.3rem;
-      color: var(--ink-soft);
-      text-align: center;
-      padding: 0.55rem 0.4rem 0.8rem;
-    }
-    .hero-polaroid { width: min(320px, 78%); }
-    .hero-polaroid img { aspect-ratio: 1; object-fit: cover; object-position: center 14%; }
-    .hero-doodle {
-      position: absolute;
-      bottom: -3.4rem; right: -1rem;
-      transform: rotate(-4deg);
-      text-align: right;
-    }
-    .hero-doodle svg { display: block; margin-left: auto; overflow: visible; }
-
-    .hero-strip {
-      position: absolute; left: 0; right: 0; bottom: 0;
-      padding: 0 3rem 1.5rem;
-      z-index: 2;
-    }
-    .hero-strip .waveform { height: 50px; }
-
-    /* ───────────────────── sections base ───────────────────── */
-    section { padding: 6.5rem 0; position: relative; }
-    .container { max-width: 1140px; margin: 0 auto; padding: 0 3rem; position: relative; }
-
-    .section-head { position: relative; margin-bottom: 3.2rem; }
-    .section-label {
-      font-family: 'DM Mono', monospace;
-      font-size: 0.66rem;
-      letter-spacing: 0.24em;
-      text-transform: uppercase;
-      color: var(--ocean);
-      margin-bottom: 0.6rem;
-      display: flex; align-items: center; gap: 0.8rem;
-    }
-    .section-label::after {
-      content: '';
-      width: 70px; height: 2px;
-      background: repeating-linear-gradient(90deg, var(--ocean) 0 7px, transparent 7px 12px);
-      opacity: 0.6;
-    }
+    .depth-line b { font-weight: 500; color: var(--coral); }
+    .depth-line::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, currentColor, transparent); opacity: 0.45; }
     h2 {
       font-family: 'Fraunces', serif;
-      font-size: clamp(2.3rem, 4.2vw, 3.4rem);
-      font-weight: 600;
-      line-height: 1.06;
+      font-size: clamp(2.3rem, 4.4vw, 3.6rem);
+      font-weight: 600; line-height: 1.04;
       margin-bottom: 1rem;
-      position: relative;
-      display: inline-block;
-      z-index: 1;
     }
-    .h2-splash { position: absolute; z-index: -1; pointer-events: none; mix-blend-mode: multiply; }
-    .section-intro {
-      font-size: 1rem;
-      line-height: 1.75;
-      color: var(--ink-soft);
-      max-width: 62ch;
+    h2 em { font-style: italic; font-weight: 400; color: var(--teal); }
+    .section-intro { font-size: 1.02rem; line-height: 1.75; color: var(--ink-soft); max-width: 60ch; }
+    .note { font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 0.06em; color: var(--muted); margin-top: 0.6rem; }
+
+    .deep-zone { color: var(--light); }
+    .deep-zone .depth-line { color: var(--cyan); }
+    .deep-zone .depth-line b { color: var(--gold); }
+    .deep-zone h2 em { color: var(--gold); }
+    .deep-zone .section-intro { color: var(--light-soft); }
+    .deep-zone .note { color: var(--cyan); opacity: 0.8; }
+
+    /* sunlight: caustics, rays, bubbles */
+    .caustics { position: absolute; inset: -10% -10% auto -10%; height: 120%; pointer-events: none; z-index: 0; opacity: 0.22; animation: drift 26s ease-in-out infinite alternate; }
+    .caustics svg { width: 100%; height: 100%; display: block; }
+    @keyframes drift { to { transform: translate(-3%, 2%) scale(1.04); } }
+    .rays { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+    .rays i {
+      position: absolute; top: -12%;
+      width: 110px; height: 125%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0));
+      transform-origin: top center; filter: blur(8px);
+      animation: sway 11s ease-in-out infinite alternate;
     }
-    .section-note {
-      font-family: 'Caveat', cursive;
-      font-size: 1.35rem;
-      color: var(--coral);
-      transform: rotate(-1.2deg);
-      display: inline-block;
-      margin-top: 0.4rem;
+    .rays i:nth-child(1) { left: 8%; transform: rotate(16deg); }
+    .rays i:nth-child(2) { left: 30%; width: 60px; transform: rotate(10deg); animation-delay: -3s; }
+    .rays i:nth-child(3) { left: 52%; width: 150px; transform: rotate(17deg); animation-delay: -6s; opacity: 0.7; }
+    .rays i:nth-child(4) { left: 76%; width: 70px; transform: rotate(12deg); animation-delay: -1s; }
+    .rays i:nth-child(5) { left: 92%; width: 90px; transform: rotate(14deg); animation-delay: -8s; opacity: 0.6; }
+    @keyframes sway { to { transform: rotate(7deg) translateX(34px); } }
+    .bubbles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+    .bubbles i {
+      position: absolute; bottom: -20px;
+      width: var(--s); height: var(--s); border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.9) 0 18%, rgba(255, 255, 255, 0.12) 40%, transparent 70%);
+      animation: rise var(--t) linear infinite;
+      animation-delay: var(--d);
+    }
+    @keyframes rise {
+      0% { transform: translate(0, 0); opacity: 0; }
+      10% { opacity: 0.9; }
+      50% { transform: translate(10px, -55vh); }
+      100% { transform: translate(-6px, -115vh); opacity: 0; }
     }
 
-    /* ───────────────────── about ───────────────────── */
-    #about {
+    /* ───────────── hero (0 m) ───────────── */
+    #hero {
+      min-height: 100vh; padding: 0; overflow: hidden;
       background:
-        linear-gradient(rgba(20, 80, 95, 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(20, 80, 95, 0.05) 1px, transparent 1px),
-        var(--paper);
-      background-size: 26px 26px, 26px 26px, auto;
-      border-top: 2px solid var(--ink);
+        radial-gradient(ellipse 80% 55% at 50% -12%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 70%),
+        linear-gradient(180deg, var(--d0), var(--d0b));
     }
-    .about-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-      gap: 4rem;
-      align-items: start;
+    .hero-inner {
+      position: relative; z-index: 2;
+      display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      align-items: center; gap: 3rem;
+      max-width: 1200px; margin: 0 auto;
+      min-height: 100vh; padding: 6.5rem 3rem 6rem;
     }
-    .about-text p {
-      font-size: 1rem;
-      line-height: 1.85;
-      color: var(--ink-soft);
-      margin-bottom: 1.2rem;
+    .hero-eyebrow {
+      font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--ocean); margin-bottom: 1.3rem;
+      display: flex; align-items: center; gap: 0.8rem;
     }
-    .about-text strong { color: var(--ink); font-weight: 500; }
-    .skills-block { margin-top: 2.2rem; position: relative; }
-    .skills-block h3 {
-      font-family: 'Caveat', cursive;
-      font-size: 1.5rem;
-      font-weight: 600;
-      color: var(--ink);
-      margin-bottom: 1rem;
-      transform: rotate(-1deg);
-      display: inline-block;
+    .hero-eyebrow b { color: var(--coral); font-weight: 500; white-space: nowrap; }
+    h1 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(3.6rem, 8vw, 6.8rem);
+      font-weight: 600; line-height: 0.95;
+      margin-bottom: 1.8rem;
     }
-    .skill-tags { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+    h1 em { font-style: italic; font-weight: 400; color: var(--teal); }
+    .hero-lede {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.25rem, 2vw, 1.55rem);
+      font-weight: 300; line-height: 1.45;
+      max-width: 30ch; margin-bottom: 1.6rem;
+    }
+    .hero-now { font-size: 0.95rem; line-height: 1.75; color: var(--ink-soft); max-width: 52ch; margin-bottom: 2.2rem; }
+    .hero-now strong { color: var(--ink); font-weight: 600; }
+    .stats { display: flex; flex-wrap: wrap; gap: 0.9rem 2.4rem; padding-top: 1.4rem; border-top: 1px solid rgba(16, 35, 44, 0.18); max-width: 560px; }
+    .stat b { display: block; font-family: 'Fraunces', serif; font-weight: 600; font-size: 2rem; line-height: 1; color: var(--ocean); }
+    .stat span { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+
+    .hero-right { display: flex; flex-direction: column; align-items: center; gap: 1.1rem; }
+    .portrait { width: min(320px, 78%); }
+    .portrait img {
+      display: block; width: 100%; height: auto; aspect-ratio: 665 / 900; object-fit: cover;
+      border-radius: 14px;
+      box-shadow: 0 22px 44px rgba(20, 80, 95, 0.22);
+    }
+    .portrait figcaption { margin-top: 0.9rem; font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+
+    .scroll-cue {
+      position: absolute; left: 50%; bottom: 1.8rem; z-index: 3;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+      font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--ocean); text-decoration: none;
+    }
+    .scroll-cue span { width: 1px; height: 38px; background: linear-gradient(180deg, var(--ocean), transparent); animation: cue 2.4s ease-in-out infinite; transform-origin: top; }
+    @keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+    /* ───────────── about (10 m) ───────────── */
+    #about { background: linear-gradient(180deg, var(--d0b), var(--d1)); overflow: hidden; }
+    .about-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 4rem; align-items: start; }
+    .about-text p { font-size: 1.02rem; line-height: 1.85; color: var(--ink-soft); margin-bottom: 1.2rem; }
+    .about-text strong { color: var(--ink); font-weight: 600; }
+    .skills { margin-top: 2.2rem; display: grid; gap: 1.3rem; }
+    .skills h3 { font-family: 'DM Mono', monospace; font-size: 0.64rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ocean); margin-bottom: 0.6rem; font-weight: 400; }
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 0.45rem; }
     .tag {
-      font-family: 'DM Mono', monospace;
-      font-size: 0.7rem;
-      padding: 0.32rem 0.8rem;
-      border: 1.5px solid var(--ink);
-      color: var(--ink);
-      background: var(--card);
-      border-radius: 155px 12px 155px 12px / 12px 155px 12px 155px;
-      box-shadow: 1.5px 1.5px 0 rgba(29, 43, 54, 0.5);
+      font-family: 'DM Mono', monospace; font-size: 0.68rem;
+      padding: 0.32rem 0.75rem;
+      border: 1px solid rgba(20, 80, 95, 0.35); color: var(--ink);
+      background: rgba(255, 255, 255, 0.45);
+      border-radius: 999px;
     }
-    .tag:nth-child(3n)   { transform: rotate(-1.2deg); border-color: var(--teal); box-shadow: 1.5px 1.5px 0 rgba(43, 138, 143, 0.6); }
-    .tag:nth-child(3n+1) { transform: rotate(0.9deg); }
-    .tag:nth-child(4n)   { border-color: var(--coral); box-shadow: 1.5px 1.5px 0 rgba(224, 86, 42, 0.5); }
+    .spec { padding: 1.9rem 1.8rem 1.6rem; }
+    .spec h3 { font-family: 'DM Mono', monospace; font-size: 0.64rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ocean); margin-bottom: 1.2rem; font-weight: 400; }
+    .spec dl { display: grid; grid-template-columns: auto 1fr; gap: 0.85rem 1.2rem; }
+    .spec dt { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--coral); padding-top: 0.2rem; }
+    .spec dd { font-size: 0.9rem; line-height: 1.55; color: var(--ink-soft); }
+    .spec dd b { color: var(--ink); font-weight: 600; }
 
-    .about-whale {
-      position: relative;
-      display: flex; flex-direction: column; align-items: center;
-      padding: 1rem 0;
+    /* ───────────── experience (40 m) ───────────── */
+    #experience { background: linear-gradient(180deg, var(--d1), var(--d2)); }
+    .timeline { position: relative; padding-left: 2.6rem; max-width: 860px; }
+    .timeline::before { content: ''; position: absolute; left: 0.5rem; top: 0.5rem; bottom: 0.5rem; width: 1px; background: linear-gradient(180deg, var(--coral), var(--ocean)); opacity: 0.6; }
+    .t-item { position: relative; padding-bottom: 2.6rem; }
+    .t-item:last-child { padding-bottom: 0; }
+    .t-item::before {
+      content: ''; position: absolute; left: -2.5rem; top: 0.35rem;
+      width: 0.95rem; height: 0.95rem; border-radius: 50%;
+      background: var(--d1); border: 2px solid var(--ocean);
     }
-    .about-whale .whale-wrap {
-      position: relative;
-      transform: rotate(-14deg);
-      transition: transform 0.35s ease;
-    }
-    .about-whale .whale-wrap:hover { transform: rotate(-10deg) scale(1.02); }
-    .about-whale img {
-      width: min(250px, 60vw);
-      display: block;
-      filter: drop-shadow(4px 8px 12px rgba(29, 43, 54, 0.25));
-    }
-    .whale-caption {
-      margin-top: 1.6rem;
-      max-width: 24ch;
-      text-align: center;
-      font-size: 1.35rem;
-      transform: rotate(-2deg);
-    }
-    .whale-caption .arrow-svg { display: block; margin: 0 auto 0.2rem; overflow: visible; }
-    .splash-about { top: -6%; right: -4%; width: 420px; opacity: 0.7; }
+    .t-item.now::before { background: var(--coral); border-color: var(--coral); box-shadow: 0 0 0 5px rgba(224, 86, 42, 0.18); }
+    .t-when { font-family: 'DM Mono', monospace; font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.35rem; }
+    .t-item h3 { font-family: 'Fraunces', serif; font-size: 1.35rem; font-weight: 600; line-height: 1.2; }
+    .t-role { font-size: 0.92rem; color: var(--ocean); font-weight: 500; margin: 0.15rem 0 0.6rem; }
+    .t-item ul { list-style: none; display: grid; gap: 0.4rem; }
+    .t-item li { font-size: 0.92rem; line-height: 1.6; color: var(--ink-soft); padding-left: 1.1rem; position: relative; }
+    .t-item li::before { content: ''; position: absolute; left: 0; top: 0.65em; width: 6px; height: 1px; background: var(--teal); }
 
-    /* ───────────────────── research ───────────────────── */
-    #research {
-      background: var(--paper-deep);
-      border-top: 2px solid var(--ink);
-      overflow: hidden;
+    /* ───────────── projects (80 m) ───────────── */
+    #research { background: linear-gradient(180deg, var(--d2), var(--d3)); overflow: clip; }
+    .finder { margin-bottom: 2.6rem; }
+    .finder-search {
+      display: flex; align-items: center; gap: 0.7rem; max-width: 560px;
+      padding: 0.75rem 1.1rem; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(16, 35, 44, 0.16);
+      box-shadow: 0 8px 22px rgba(20, 80, 95, 0.1); color: var(--ocean);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .splash-research-1 { top: 2%; left: -10%; width: 540px; opacity: 0.75; }
-    .splash-research-2 { bottom: -4%; right: -12%; width: 620px; opacity: 0.7; }
-    .research-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-      gap: 2.6rem 2.2rem;
-      position: relative; z-index: 1;
+    .finder-search:focus-within { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(43, 138, 143, 0.18); }
+    .finder-search svg { width: 18px; height: 18px; flex: none; }
+    .finder-search input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font: inherit; font-size: 0.98rem; color: var(--ink); }
+    .finder-search input::placeholder { color: var(--muted); }
+    .finder-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.2rem; }
+    .finder-chips button {
+      font-family: 'DM Mono', monospace; font-size: 0.68rem; letter-spacing: 0.06em;
+      padding: 0.42rem 0.85rem; border-radius: 999px; cursor: pointer;
+      border: 1px solid rgba(20, 80, 95, 0.35); background: rgba(255, 255, 255, 0.45); color: var(--ink);
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
     }
-    .research-card {
-      position: relative;
-      background: var(--card);
-      padding: 1.8rem 1.6rem 1.6rem;
-      box-shadow: 0 8px 24px rgba(29, 43, 54, 0.14);
-      border-radius: 4px 10px 6px 12px;
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-    }
-    .research-card:nth-child(odd)  { transform: rotate(-0.8deg); }
-    .research-card:nth-child(even) { transform: rotate(0.7deg); }
-    .research-card:hover {
-      transform: rotate(0deg) translateY(-5px);
-      box-shadow: 0 16px 36px rgba(29, 43, 54, 0.2);
-      z-index: 2;
-    }
-    .card-num {
-      position: absolute;
-      top: -1.1rem; left: -0.9rem;
-      width: 2.6rem; height: 2.6rem;
-      display: flex; align-items: center; justify-content: center;
-      font-family: 'Caveat', cursive;
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: var(--card);
-      background: var(--coral);
-      border-radius: 165px 140px 150px 170px / 150px 160px 145px 165px;
-      box-shadow: 2px 2px 0 rgba(29, 43, 54, 0.35);
-      transform: rotate(-6deg);
-      z-index: 4;
-    }
-    .research-card:nth-child(2n) .card-num { background: var(--ocean); transform: rotate(4deg); }
-    .research-card:nth-child(3n) .card-num { background: var(--violet); }
-    .research-card h3 {
-      font-family: 'Fraunces', serif;
-      font-size: 1.28rem;
-      font-weight: 600;
-      color: var(--ink);
-      margin-bottom: 0.7rem;
-      line-height: 1.25;
-    }
-    .research-card > p {
-      font-size: 0.9rem;
-      line-height: 1.7;
-      color: var(--ink-soft);
-      margin-bottom: 1.1rem;
-    }
-    .media-slot {
-      position: relative;
-      width: 100%;
-      background: var(--paper);
-      padding: 8px;
-      border: 1.5px solid rgba(29, 43, 54, 0.7);
-      border-radius: 3px 8px 4px 9px;
-      transform: rotate(-0.6deg);
-    }
-    .research-card:nth-child(even) .media-slot { transform: rotate(0.6deg); }
-    .media-slot img {
-      display: block;
-      width: 100%;
-      aspect-ratio: 16/9;
-      object-fit: cover;
-    }
-    .fig-caption {
-      font-family: 'Caveat', cursive;
-      font-size: 1.12rem;
-      color: var(--pencil);
-      margin-top: 0.55rem;
-      transform: rotate(-0.5deg);
-    }
-    .card-link {
-      display: inline-block;
-      margin-top: 0.9rem;
-      font-family: 'DM Mono', monospace;
-      font-size: 0.66rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--ocean);
-      text-decoration: none;
-      border-bottom: 2px solid transparent;
-    }
-    .card-link:hover {
-      color: var(--coral);
-      text-decoration: underline wavy var(--coral) 1.5px;
-      text-underline-offset: 5px;
-    }
+    .finder-chips button span { opacity: 0.55; margin-left: 0.25rem; }
+    .finder-chips button:hover { border-color: var(--ocean); }
+    .finder-chips button[aria-pressed="true"] { background: var(--ink); color: var(--light); border-color: var(--ink); }
+    .finder-count { font-family: 'DM Mono', monospace; font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-top: 1.1rem; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-    /* ───────────────────── projects ───────────────────── */
-    #projects { background: var(--paper); border-top: 2px solid var(--ink); overflow: hidden; }
-    .splash-projects { top: 10%; right: -8%; width: 480px; opacity: 0.7; }
-    .projects-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 3rem 2.4rem;
-      position: relative; z-index: 1;
-      padding-top: 1rem;
+    .pgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.8rem; }
+    .pcard { display: flex; flex-direction: column; padding: 10px 10px 1.3rem; color: inherit; text-decoration: none; transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease; }
+    .pcard[hidden] { display: none; }
+    .pcard:hover { transform: translateY(-4px); box-shadow: 0 20px 44px rgba(20, 80, 95, 0.2); border-color: rgba(20, 80, 95, 0.3); }
+    .pc-media { position: relative; overflow: hidden; border-radius: 8px; background: #061820; aspect-ratio: 16 / 9; }
+    .pc-media img, .pc-media svg { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+    .pcard:hover .pc-media img { transform: scale(1.03); }
+    .pc-flag {
+      position: absolute; top: 0.7rem; right: 0.7rem;
+      font-family: 'DM Mono', monospace; font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 0.25rem 0.6rem; border-radius: 999px; background: var(--coral); color: #fff;
     }
-    .project-card {
+    .pc-body { padding: 1.1rem 0.6rem 0; display: flex; flex-direction: column; flex: 1; }
+    .pc-meta { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ocean); margin-bottom: 0.45rem; }
+    .pc-body h3 { font-family: 'Fraunces', serif; font-size: 1.4rem; font-weight: 600; line-height: 1.2; margin-bottom: 0.55rem; transition: color 0.2s ease; }
+    .pcard:hover h3 { color: var(--ocean); }
+    .pc-text { font-size: 0.92rem; line-height: 1.65; color: var(--ink-soft); margin-bottom: 1rem; }
+    .pc-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: auto; }
+    .pc-tags li { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.04em; padding: 0.22rem 0.55rem; border-radius: 999px; border: 1px solid rgba(20, 80, 95, 0.28); color: var(--ocean); }
+    .pc-tags li.on { background: var(--ocean); color: var(--light); border-color: var(--ocean); }
+    .pempty { font-size: 1rem; color: var(--ink-soft); padding: 2rem 0; }
+    .pempty button { font: inherit; color: var(--coral); background: none; border: 0; border-bottom: 1px solid currentColor; cursor: pointer; padding: 0; margin-left: 0.4rem; }
+
+    /* ───────────── thermocline (200 m) ───────────── */
+    #thermocline { padding: 0; height: 230vh; background: linear-gradient(180deg, var(--d3), var(--d4)); }
+    .thermo-sticky { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; background: var(--d3); overflow: hidden; }
+    .thermo-inner { width: 100%; }
+    .thermo-head { max-width: 640px; margin-bottom: 2rem; }
+    .thermo-head .depth-line { color: inherit; }
+    .thermo-head .depth-line b { color: var(--coral); }
+    .thermo-head h2 { font-size: clamp(2rem, 3.8vw, 3rem); }
+    .thermo-head p { font-size: 1rem; line-height: 1.7; opacity: 0.82; max-width: 54ch; }
+    .scope {
       position: relative;
-      background: var(--card);
-      padding: 12px 12px 1.2rem;
-      box-shadow: 0 10px 26px rgba(29, 43, 54, 0.16);
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      background: #061820;
+      border: 1px solid rgba(127, 212, 216, 0.25);
+      border-radius: 14px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.3);
+      padding: 1rem 1rem 0.8rem 2.4rem;
     }
-    .project-card:nth-child(1) { transform: rotate(-1.6deg); }
-    .project-card:nth-child(2) { transform: rotate(1.1deg) translateY(10px); }
-    .project-card:nth-child(3) { transform: rotate(-0.7deg); }
-    .project-card:hover {
-      transform: rotate(0deg) translateY(-4px);
-      box-shadow: 0 18px 40px rgba(29, 43, 54, 0.22);
-      z-index: 2;
+    .scope canvas { display: block; width: 100%; }
+    #waveCanvas { height: 70px; margin-bottom: 0.6rem; }
+    #specCanvas { height: min(32vh, 260px); border-radius: 4px; }
+    .scope-axis { position: absolute; font-family: 'DM Mono', monospace; font-size: 0.56rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(233, 243, 241, 0.45); }
+    .scope-axis.y1 { left: 0.55rem; top: 2.2rem; writing-mode: vertical-rl; transform: rotate(180deg); }
+    .scope-axis.y2 { left: 0.55rem; bottom: 2.6rem; writing-mode: vertical-rl; transform: rotate(180deg); }
+    .scope-foot { display: flex; justify-content: space-between; margin-top: 0.5rem; }
+    .scope-foot span { font-family: 'DM Mono', monospace; font-size: 0.56rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(233, 243, 241, 0.45); }
+    .scope-note {
+      position: absolute; font-family: 'DM Mono', monospace; font-size: 0.68rem; letter-spacing: 0.04em;
+      padding: 0.2rem 0.5rem; border-radius: 4px; background: rgba(6, 24, 32, 0.8);
+      opacity: 0; transform: translateY(6px); transition: opacity 0.5s ease, transform 0.5s ease;
+      pointer-events: none; white-space: nowrap;
     }
-    .project-media { position: relative; overflow: hidden; border: 1.5px solid rgba(29, 43, 54, 0.55); }
-    .project-media img {
-      display: block;
-      width: 100%; aspect-ratio: 4/3;
-      object-fit: cover;
-      transition: transform 0.4s ease;
-    }
-    .project-card:hover .project-media img { transform: scale(1.04); }
-    .project-type-badge {
-      position: absolute; top: 0.7rem; right: -0.6rem;
-      font-family: 'Caveat', cursive;
-      font-size: 1.05rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      padding: 0.15rem 0.85rem;
-      background: var(--gold);
-      color: var(--ink);
-      transform: rotate(3deg);
-      box-shadow: 1.5px 2px 0 rgba(29, 43, 54, 0.4);
-      z-index: 2;
-    }
-    .project-info { padding: 1rem 0.5rem 0; }
-    .project-info h3 {
-      font-family: 'Caveat', cursive;
-      font-size: 1.7rem;
-      font-weight: 700;
-      color: var(--ink);
-      margin-bottom: 0.45rem;
-      line-height: 1.1;
-    }
-    .project-info p {
-      font-size: 0.85rem;
-      line-height: 1.68;
-      color: var(--ink-soft);
-    }
-    .project-tags { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.85rem; }
-    .project-tag {
-      font-family: 'DM Mono', monospace;
-      font-size: 0.6rem;
-      letter-spacing: 0.08em;
-      padding: 0.22rem 0.55rem;
-      border: 1px solid var(--pencil);
-      color: var(--ink-soft);
-      border-radius: 120px 10px 120px 10px / 10px 120px 10px 120px;
-    }
+    .scope-note.on { opacity: 1; transform: none; }
+    .scope-note.song { color: var(--gold); border: 1px solid rgba(240, 180, 41, 0.5); }
+    .scope-note.ship { color: var(--cyan); border: 1px solid rgba(127, 212, 216, 0.5); }
+    .thermo-caption { margin-top: 1.2rem; font-family: 'Fraunces', serif; font-style: italic; font-size: 1.2rem; color: var(--gold); opacity: 0; transition: opacity 0.6s ease; }
+    .thermo-caption.on { opacity: 1; }
 
-    /* ───────────────────── publications ───────────────────── */
-    #publications {
-      background: var(--ink);
-      border-top: 2px solid var(--ink);
-      overflow: hidden;
-      color: var(--paper);
+    /* cards (also used by the listening section) */
+    .w-card { display: block; padding: 10px 10px 1.4rem; color: inherit; text-decoration: none; transition: transform 0.3s ease, border-color 0.3s ease; }
+    a.w-card:hover .card-link { border-color: var(--gold); }
+    .w-card:hover { transform: translateY(-4px); border-color: rgba(127, 212, 216, 0.4); }
+    .w-media { position: relative; overflow: hidden; border-radius: 8px; background: #061820; }
+    .w-media img, .w-media svg { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; }
+    .w-badge {
+      position: absolute; top: 0.7rem; right: 0.7rem; z-index: 2;
+      font-family: 'DM Mono', monospace; font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 0.25rem 0.6rem; border-radius: 999px; background: var(--gold); color: var(--ink);
     }
-    #publications .splash { mix-blend-mode: screen; }
-    .splash-pubs-1 { top: -6%; right: -6%; width: 560px; opacity: 0.5; }
-    .splash-pubs-2 { bottom: -10%; left: -10%; width: 620px; opacity: 0.4; }
-    #publications h2 { color: var(--paper); }
-    #publications .section-label { color: var(--gold); }
-    #publications .section-label::after { background: repeating-linear-gradient(90deg, var(--gold) 0 7px, transparent 7px 12px); }
-    #publications .section-intro { color: rgba(246, 241, 228, 0.65); }
-    #publications .section-note { color: var(--gold); }
-    .pub-list { display: flex; flex-direction: column; position: relative; z-index: 1; }
-    .pub-item {
-      padding: 1.4rem 0.5rem;
-      border-bottom: 1.5px dashed rgba(246, 241, 228, 0.28);
-      display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 1.6rem;
-      align-items: start;
-      transition: background 0.2s;
-    }
-    .pub-item:hover { background: rgba(246, 241, 228, 0.05); }
-    .pub-year {
-      font-family: 'Caveat', cursive;
-      font-size: 1.3rem;
-      font-weight: 600;
-      color: var(--gold);
-      border: 2px solid rgba(240, 180, 41, 0.8);
-      border-radius: 165px 140px 150px 170px / 150px 160px 145px 165px;
-      width: 3.4rem; height: 3.4rem;
-      display: flex; align-items: center; justify-content: center;
-      transform: rotate(-4deg);
-      flex-shrink: 0;
-    }
-    .pub-item:nth-child(even) .pub-year { transform: rotate(3deg); border-color: rgba(43, 138, 143, 0.9); color: #7fd4d8; }
-    .pub-title {
-      font-family: 'Fraunces', serif;
-      font-size: 1.05rem;
-      font-weight: 400;
-      font-style: italic;
-      color: var(--paper);
-      margin-bottom: 0.35rem;
-      line-height: 1.4;
-    }
-    .pub-venue {
-      font-size: 0.82rem;
-      color: rgba(246, 241, 228, 0.6);
-      line-height: 1.5;
-    }
-    .pub-link {
-      display: inline-block;
-      margin-top: 0.45rem;
-      font-family: 'DM Mono', monospace;
-      font-size: 0.64rem;
-      letter-spacing: 0.1em;
-      color: var(--gold);
-      text-decoration: none;
-    }
-    .pub-link:hover {
-      text-decoration: underline wavy var(--gold) 1.5px;
-      text-underline-offset: 5px;
-    }
-    .pub-waveform-strip {
-      margin-top: 3rem;
-      position: relative; z-index: 1;
-    }
-    .pub-waveform-strip .waveform { height: 40px; }
-    .pub-waveform-strip .waveform i { background: rgba(246, 241, 228, 0.55); }
-    .pub-waveform-strip .waveform i.hot { background: var(--gold); }
-    .pub-waveform-strip .waveform i.warm { background: var(--teal); }
+    .w-info { padding: 1.1rem 0.6rem 0; }
+    .w-info .w-when { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan); margin-bottom: 0.4rem; }
+    .w-info h3 { font-family: 'Fraunces', serif; font-size: 1.22rem; font-weight: 600; line-height: 1.25; margin-bottom: 0.55rem; }
+    .w-info p { font-size: 0.88rem; line-height: 1.65; color: var(--light-soft); }
+    .card-link { display: inline-block; margin-top: 0.9rem; font-family: 'DM Mono', monospace; font-size: 0.64rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); text-decoration: none; border-bottom: 1px solid rgba(240, 180, 41, 0.4); padding-bottom: 2px; }
+    .card-link:hover { border-color: var(--gold); }
 
-    /* ───────────────────── contact ───────────────────── */
-    #contact {
-      background:
-        linear-gradient(rgba(20, 80, 95, 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(20, 80, 95, 0.05) 1px, transparent 1px),
-        var(--paper);
-      background-size: 26px 26px, 26px 26px, auto;
-      overflow: hidden;
-    }
-    .splash-contact { bottom: -8%; right: -6%; width: 520px; opacity: 0.7; }
-    .contact-inner { max-width: 680px; position: relative; z-index: 1; }
-    .contact-links {
-      display: flex; flex-direction: column; gap: 1.3rem;
-      margin-top: 2.6rem;
-    }
+    /* ───────────── publications (~1000 m, SOFAR) ───────────── */
+    #publications { background: linear-gradient(180deg, var(--d4), var(--d6)); overflow: hidden; }
+    .sofar { position: absolute; left: 0; right: 0; top: 150px; height: 140px; z-index: 0; pointer-events: none; background: linear-gradient(180deg, transparent, rgba(43, 138, 143, 0.12) 45%, rgba(43, 138, 143, 0.12) 55%, transparent); }
+    .sofar svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .pubs-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 4rem; align-items: start; }
+    .pub-group h3 { font-family: 'DM Mono', monospace; font-size: 0.64rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.1rem; font-weight: 400; }
+    .pub-group + .pub-group { margin-top: 2.6rem; }
+    .paper { padding: 1.4rem 1.5rem 1.3rem; margin-bottom: 1.2rem; }
+    .paper .yr { font-family: 'DM Mono', monospace; font-size: 0.68rem; letter-spacing: 0.1em; color: var(--gold); }
+    .paper .ttl { font-family: 'Fraunces', serif; font-size: 1.08rem; font-style: italic; line-height: 1.4; margin: 0.35rem 0 0.5rem; color: var(--light); }
+    .paper .ven { font-size: 0.82rem; line-height: 1.55; color: var(--light-soft); }
+    .paper .ven b { color: var(--light); }
+    .paper .card-link { margin-top: 0.7rem; }
+    .talk { padding: 0.95rem 0 1rem; border-bottom: 1px solid rgba(233, 243, 241, 0.12); display: grid; grid-template-columns: 4.6rem 1fr; gap: 1rem; }
+    .talk:first-of-type { padding-top: 0; }
+    .talk .when { font-family: 'DM Mono', monospace; font-size: 0.64rem; letter-spacing: 0.08em; color: var(--gold); padding-top: 0.25rem; }
+    .talk .ttl { font-family: 'Fraunces', serif; font-size: 0.98rem; line-height: 1.4; }
+    .talk .meta { font-size: 0.78rem; line-height: 1.5; color: var(--light-faint); margin-top: 0.25rem; }
+    .talk .meta b { color: var(--light-soft); font-weight: 600; }
+    .flag { font-family: 'DM Mono', monospace; font-size: 0.56rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink); background: var(--coral); padding: 0.12rem 0.45rem; border-radius: 999px; margin-left: 0.45rem; vertical-align: 2px; }
+    .grants { margin-top: 4.5rem; }
+    .grants h3 { font-family: 'DM Mono', monospace; font-size: 0.64rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.4rem; font-weight: 400; }
+    .grant-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .grant { padding: 1rem 1.2rem; border-radius: 12px; border: 1px solid rgba(233, 243, 241, 0.14); }
+    .grant b { font-family: 'Fraunces', serif; font-size: 1.4rem; font-weight: 600; color: var(--gold); display: block; }
+    .grant span { font-size: 0.8rem; line-height: 1.45; color: var(--light-soft); display: block; margin-top: 0.25rem; }
+    .grant small { font-family: 'DM Mono', monospace; font-size: 0.58rem; letter-spacing: 0.1em; color: var(--light-faint); }
+
+    /* ───────────── directions (2000 m) ───────────── */
+    #directions { background: linear-gradient(180deg, var(--d6), var(--d7)); }
+    .dir-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+    .dir { padding: 2.4rem 2.2rem 2.2rem; position: relative; }
+    .dir-num { font-family: 'DM Mono', monospace; font-size: 0.66rem; letter-spacing: 0.2em; color: var(--coral); margin-bottom: 0.9rem; }
+    .dir:nth-child(2) .dir-num { color: var(--gold); }
+    .dir h3 { font-family: 'Fraunces', serif; font-size: 1.55rem; font-weight: 600; line-height: 1.2; margin-bottom: 1rem; max-width: 18ch; }
+    .dir p { font-size: 0.98rem; line-height: 1.8; color: var(--light-soft); margin-bottom: 1rem; }
+    .dir .q { font-family: 'Fraunces', serif; font-style: italic; color: var(--light); font-size: 1.02rem; line-height: 1.55; border-left: 2px solid var(--coral); padding-left: 1rem; margin-top: 1.4rem; margin-bottom: 0; }
+    .dir:nth-child(2) .q { border-color: var(--gold); }
+    .dir .q + .q { margin-top: 0.8rem; }
+    .dir-sketch { position: absolute; right: 1.8rem; top: 1.8rem; width: 64px; height: 48px; opacity: 0.85; }
+
+    /* ───────────── listening (3000 m) ───────────── */
+    #listening { background: linear-gradient(180deg, var(--d7), var(--d8)); overflow: hidden; }
+    .glow { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.2; pointer-events: none; z-index: 0; animation: pulse 9s ease-in-out infinite alternate; }
+    .glow.g1 { width: 380px; height: 380px; background: #8b5cf6; top: 8%; left: -6%; }
+    .glow.g2 { width: 300px; height: 300px; background: #f97316; top: 40%; right: 4%; animation-delay: -3s; }
+    .glow.g3 { width: 260px; height: 260px; background: #22c55e; bottom: 6%; left: 30%; animation-delay: -6s; opacity: 0.14; }
+    .glow.g4 { width: 200px; height: 200px; background: #60a5fa; top: 12%; right: 30%; animation-delay: -2s; opacity: 0.16; }
+    @keyframes pulse { to { transform: scale(1.18) translate(20px, -16px); opacity: 0.3; } }
+    .listen-grid { max-width: 68ch; }
+    .listen-text p { font-size: 1.04rem; line-height: 1.85; color: var(--light-soft); margin-bottom: 1.2rem; }
+    .listen-text strong { color: var(--light); font-weight: 600; }
+
+    /* ───────────── contact / seafloor (4000 m) ───────────── */
+    #contact { background: linear-gradient(180deg, var(--d8), var(--d9)); padding-bottom: 0; overflow: hidden; }
+    .contact-inner { max-width: 680px; }
+    .contact-links { display: flex; flex-direction: column; gap: 0.9rem; margin-top: 2.4rem; }
     .contact-link {
-      position: relative;
       display: flex; align-items: center; gap: 1.5rem;
-      font-family: 'DM Mono', monospace;
-      font-size: 0.8rem;
-      text-decoration: none;
-      color: var(--ink);
-      padding: 1.05rem 1.4rem;
-      background: var(--card);
-      border: 2px solid var(--ink);
-      border-radius: 255px 14px 225px 14px / 14px 225px 14px 255px;
-      box-shadow: 3px 3px 0 rgba(29, 43, 54, 0.7);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      font-family: 'DM Mono', monospace; font-size: 0.8rem; text-decoration: none; color: var(--light);
+      padding: 1rem 1.4rem;
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
-    .contact-link:nth-child(odd) { transform: rotate(-0.4deg); }
-    .contact-link:nth-child(even) { transform: rotate(0.4deg); }
-    .contact-link:hover {
-      transform: translate(-1px, -2px) rotate(0deg);
-      box-shadow: 5px 5px 0 rgba(224, 86, 42, 0.8);
-      border-color: var(--coral);
-    }
-    .contact-link-label {
-      font-family: 'Caveat', cursive;
-      font-size: 1.25rem;
-      font-weight: 600;
-      color: var(--ocean);
-      min-width: 7rem;
-    }
-    .contact-link-value { flex: 1; color: var(--ink-soft); }
-    .contact-link .go { color: var(--coral); font-size: 1rem; }
+    .contact-link:hover { transform: translateX(4px); border-color: rgba(240, 180, 41, 0.6); }
+    .contact-link-label { font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); min-width: 6.5rem; }
+    .contact-link-value { flex: 1; color: var(--light-soft); }
+    .contact-link .go { color: var(--coral); }
+    .seafloor { position: relative; margin-top: 6rem; height: 170px; }
+    .seafloor svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .seafloor-label { position: absolute; left: 3rem; top: 18px; font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--light-faint); z-index: 2; }
 
-    /* ───────────────────── footer ───────────────────── */
-    footer {
-      background: var(--ink);
-      text-align: center;
-      padding: 2.4rem 2rem 2.2rem;
-      position: relative;
-    }
-    footer .footer-hand {
-      font-family: 'Caveat', cursive;
-      font-size: 1.4rem;
-      color: rgba(246, 241, 228, 0.85);
-      margin-bottom: 0.5rem;
-    }
-    footer .footer-mono {
-      font-family: 'DM Mono', monospace;
-      font-size: 0.62rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: rgba(246, 241, 228, 0.4);
-    }
+    footer { background: #120f0b; text-align: center; padding: 1.6rem 2rem 2rem; position: relative; z-index: 2; }
+    footer p { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(233, 243, 241, 0.4); }
 
-    /* ───────────────────── responsive ───────────────────── */
+    /* ───────────── responsive ───────────── */
+    @media (max-width: 1279px) {
+      .gauge { display: none; }
+      .depth-pill { display: block; }
+    }
     @media (max-width: 960px) {
-      nav { padding: 0.8rem 1.4rem; }
-      .nav-links { gap: 1rem; }
-      .nav-links a { font-size: 0.62rem; }
-      #hero { grid-template-columns: 1fr; padding: 7.5rem 1.6rem 6rem; gap: 3.5rem; }
-      .hero-right { padding: 0 0 2rem; }
-      .hero-doodle { right: 0.5rem; bottom: -3rem; }
-      .hero-strip { padding: 0 1.6rem 1rem; }
-      .container { padding: 0 1.6rem; }
+      nav { padding: 0.8rem 1.2rem; }
+      .nav-links { gap: 0.9rem; }
+      .nav-links a { font-size: 0.6rem; letter-spacing: 0.08em; }
+      .nav-links li.opt { display: none; }
+      .hero-inner { grid-template-columns: 1fr; padding: 6.5rem 1.4rem 6rem; gap: 2.4rem; }
+      .hero-right { order: -1; align-items: flex-start; }
+      .portrait { width: 180px; }
+      .container { padding: 0 1.4rem; }
       section { padding: 5rem 0; }
-      .about-grid { grid-template-columns: 1fr; gap: 3.5rem; }
-      .projects-grid { grid-template-columns: 1fr; gap: 3rem; }
-      .project-card:nth-child(2) { transform: rotate(1.1deg); }
-      .pub-item { gap: 1rem; }
-      .splash { display: none; }
-      body::after { opacity: 0.4; }
+      .about-grid, .pgrid, .pubs-grid, .dir-grid, .listen-grid { grid-template-columns: 1fr; gap: 2.6rem; }
+      .grant-row { grid-template-columns: 1fr; }
+      .scope { padding-left: 1rem; }
+      .scope-axis { display: none; }
+      .seafloor-label { left: 1.4rem; }
+      .dir-sketch { display: none; }
     }
     @media (max-width: 520px) {
-      .nav-links li:nth-child(4) { display: none; }
-      .pub-year { width: 2.9rem; height: 2.9rem; font-size: 1.1rem; }
+      .nav-name { font-size: 1.05rem; }
+      .nav-links { gap: 0.7rem; }
+      .nav-links a { font-size: 0.56rem; letter-spacing: 0.04em; }
+      .stats { gap: 0.9rem 1.6rem; }
+      .stat b { font-size: 1.6rem; }
+      .talk { grid-template-columns: 1fr; gap: 0.2rem; }
+      .thermo-sticky { align-items: flex-start; padding-top: 4.6rem; }
+      .thermo-head { margin-bottom: 1.1rem; }
+      .thermo-head .depth-line { margin-bottom: 0.8rem; }
+      .thermo-head h2 { font-size: 1.8rem; margin-bottom: 0.5rem; }
+      .thermo-head p { font-size: 0.88rem; line-height: 1.55; }
+      #waveCanvas { height: 50px; }
+      #specCanvas { height: 190px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+      *, *::before, *::after { animation: none !important; }
+      .bubbles { display: none; }
     }
   </style>
 </head>
 <body>
 
-<!-- shared SVG filters: watercolor + rough sketch -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <filter id="watercolor" x="-40%" y="-40%" width="180%" height="180%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="4" seed="7" result="turb"/>
-      <feDisplacementMap in="SourceGraphic" in2="turb" scale="70"/>
-      <feGaussianBlur stdDeviation="1.6"/>
-    </filter>
-    <filter id="watercolor2" x="-40%" y="-40%" width="180%" height="180%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.02 0.028" numOctaves="4" seed="23" result="turb"/>
-      <feDisplacementMap in="SourceGraphic" in2="turb" scale="55"/>
-      <feGaussianBlur stdDeviation="1.2"/>
-    </filter>
-    <filter id="rough" x="-10%" y="-10%" width="120%" height="120%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="3" result="turb"/>
-      <feDisplacementMap in="SourceGraphic" in2="turb" scale="3.5"/>
-    </filter>
-  </defs>
-</svg>
+<canvas id="snow" aria-hidden="true"></canvas>
 
-<!-- NAV -->
 <nav>
-  <a href="#hero" class="nav-name">
-    Emily Barosin
-    <svg viewBox="0 0 44 16" aria-hidden="true">
-      <path d="M1 8 Q4 1 7 8 T13 8 T19 8 T25 8 T31 8 T37 8 T43 8" fill="none" stroke="#e0562a" stroke-width="2" stroke-linecap="round" filter="url(#rough)"/>
-    </svg>
-  </a>
+  <a href="#hero" class="nav-name">Emily Barosin</a>
   <ul class="nav-links">
-    <li><a href="#about">About</a></li>
-    <li><a href="#research">Research</a></li>
-    <li><a href="#publications">Publications</a></li>
-    <li><a href="#projects">Projects</a></li>
+    <li class="opt"><a href="#about">About</a></li>
+    <li><a href="#research">Projects</a></li>
+    <li><a href="#publications">Papers</a></li>
+    <li class="opt"><a href="#directions">Next</a></li>
+    <li><a href="#listening">Listening</a></li>
     <li><a href="#contact">Contact</a></li>
   </ul>
 </nav>
 
-<!-- HERO -->
-<section id="hero">
-  <!-- watercolor washes -->
-  <svg class="splash splash-hero-1" viewBox="0 0 400 300" aria-hidden="true">
-    <g filter="url(#watercolor)">
-      <ellipse cx="190" cy="150" rx="150" ry="95" fill="#2b8a8f" opacity="0.3"/>
-      <ellipse cx="235" cy="125" rx="105" ry="72" fill="#14505f" opacity="0.28"/>
-      <ellipse cx="150" cy="185" rx="80" ry="52" fill="#6b4f9e" opacity="0.16"/>
-    </g>
-  </svg>
-  <svg class="splash splash-hero-2" viewBox="0 0 400 300" aria-hidden="true">
-    <g filter="url(#watercolor2)">
-      <ellipse cx="200" cy="150" rx="140" ry="90" fill="#e0562a" opacity="0.22"/>
-      <ellipse cx="160" cy="175" rx="90" ry="60" fill="#f0b429" opacity="0.26"/>
-    </g>
-  </svg>
-  <svg class="splash splash-hero-3" viewBox="0 0 400 300" aria-hidden="true">
-    <g filter="url(#watercolor)">
-      <ellipse cx="200" cy="150" rx="120" ry="75" fill="#f0b429" opacity="0.2"/>
-    </g>
-  </svg>
+<aside class="gauge" aria-hidden="true">
+  <div class="gauge-track"></div>
+  <div class="gauge-fill" id="gaugeFill"></div>
+  <span class="gauge-tick" style="top:0%"><i>surface</i> 0</span>
+  <span class="gauge-tick" style="top:11.2%">50</span>
+  <span class="gauge-tick" style="top:22.4%"><i>twilight</i> 200</span>
+  <span class="gauge-tick" style="top:50%"><i>midnight</i> 1000</span>
+  <span class="gauge-tick" style="top:100%"><i>seafloor</i> 4000</span>
+  <span class="gauge-marker" id="gaugeMarker" style="top:0%"></span>
+  <div class="gauge-readout"><b id="depthNum">0</b> m</div>
+</aside>
+<div class="depth-pill" aria-hidden="true"><span id="depthPill">0</span> m</div>
 
-  <div class="hero-left">
-    <p class="hero-eyebrow">~ sounds · sights · systems ~</p>
-    <h1>Emily<br /><em>Barosin</em></h1>
-    <!-- hand-drawn wave, drawn in on load -->
-    <svg class="hero-wave-svg" viewBox="0 0 420 44" aria-hidden="true">
-      <path filter="url(#rough)" d="M2 22 Q10 22 16 22 Q22 21 26 18 Q32 8 38 22 Q44 38 50 22 Q54 12 60 20 Q66 28 72 22 Q80 21 88 22 Q94 20 98 12 Q104 -4 112 22 Q118 44 126 22 Q131 10 137 18 Q143 26 150 22 Q160 21 170 22 Q176 22 180 20 Q186 14 192 22 Q198 32 204 22 Q210 14 216 20 Q222 26 230 22 Q242 21 254 22 Q260 21 264 16 Q270 4 278 22 Q284 40 292 22 Q297 12 303 19 Q309 26 316 22 Q330 21 344 22 Q352 22 358 21 Q366 18 372 22 Q380 26 388 22 Q398 20 416 22"/>
-      <text class="hero-wave-label" x="392" y="40">t →</text>
+<!-- ═════════════ HERO · 0 m ═════════════ -->
+<section id="hero" data-depth="0">
+  <div class="caustics" aria-hidden="true">
+    <svg preserveAspectRatio="none">
+      <filter id="caustic" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="turbulence" baseFrequency="0.009 0.014" numOctaves="2" seed="11"/>
+        <feColorMatrix values="0 0 0 0 0.17  0 0 0 0 0.54  0 0 0 0 0.56  -6 0 0 0 1.2"/>
+      </filter>
+      <rect width="100%" height="100%" filter="url(#caustic)"/>
     </svg>
-    <p class="hero-tagline">
-      I love sound, art, physics, and all of the beautiful things we can glean at their intersection. I use my quantitative skills in <span class="highlight">signal processing</span>, <span class="highlight teal">machine learning</span>, and logical problem solving to understand and protect underwater environments.
-    </p>
-    <a href="#about" class="hero-cta">Explore my work →</a>
+  </div>
+  <div class="rays" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="bubbles" aria-hidden="true">
+    <i style="left:6%;  --s:7px;  --t:14s; --d:-2s"></i>
+    <i style="left:14%; --s:4px;  --t:11s; --d:-7s"></i>
+    <i style="left:23%; --s:10px; --t:17s; --d:-4s"></i>
+    <i style="left:41%; --s:5px;  --t:12s; --d:-9s"></i>
+    <i style="left:49%; --s:8px;  --t:16s; --d:-1s"></i>
+    <i style="left:63%; --s:4px;  --t:10s; --d:-5s"></i>
+    <i style="left:71%; --s:12px; --t:19s; --d:-11s"></i>
+    <i style="left:84%; --s:6px;  --t:13s; --d:-3s"></i>
+    <i style="left:93%; --s:9px;  --t:15s; --d:-8s"></i>
   </div>
 
-  <div class="hero-right">
-    <figure class="polaroid hero-polaroid">
-      <span class="tape top-left"></span>
-      <span class="tape teal top-right"></span>
-      <img src="portrait.png" alt="Emily Barosin" />
-      <figcaption>hi, it's me!</figcaption>
-    </figure>
-    <div class="hero-doodle" aria-hidden="true">
-      <svg width="70" height="46" viewBox="0 0 70 46">
-        <path d="M62 4 Q40 10 26 22 Q16 31 10 40" fill="none" stroke="#e0562a" stroke-width="2" stroke-linecap="round" filter="url(#rough)"/>
-        <path d="M10 40 L18 36 M10 40 L14 31" fill="none" stroke="#e0562a" stroke-width="2" stroke-linecap="round" filter="url(#rough)"/>
-      </svg>
-      <span class="annotation coral">probably thinking<br/>about sound</span>
+  <div class="hero-inner">
+    <div class="hero-left">
+      <p class="hero-eyebrow"><b>0 m</b> Acoustics · Signal Processing · Machine Learning</p>
+      <h1>Emily<br /><em>Barosin</em></h1>
+      <p class="hero-lede">I build signal processing and machine learning for sensors that listen: pulling one source out of many, finding where it is, and working out what made it.</p>
+      <p class="hero-now">
+        <strong>Now:</strong> Hardware Physics Engineer at Draper.<br />
+        <strong>Before:</strong> Acoustics Scientist at Integral Consulting, where I developed a directional filtering method for acoustic vector sensors.<br />
+        <strong>Education:</strong> B.E. Environmental Engineering + B.A. Engineering Sciences, Dartmouth.
+      </p>
+      <div class="stats">
+        <div class="stat"><b>2</b><span>peer-reviewed papers</span></div>
+        <div class="stat"><b>1</b><span>patent</span></div>
+        <div class="stat"><b>7</b><span>conference talks</span></div>
+        <div class="stat"><b>$58.5k</b><span>grants &amp; awards</span></div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <figure class="portrait">
+        <img src="portrait-web.jpg" alt="Portrait of Emily Barosin" width="665" height="900" />
+        <figcaption>Cambridge, MA</figcaption>
+      </figure>
     </div>
   </div>
-
-  <div class="hero-strip" aria-hidden="true">
-    <div class="waveform" data-seed="7"></div>
-  </div>
+  <a href="#about" class="scroll-cue">descend<span></span></a>
 </section>
 
-<!-- ABOUT -->
-<section id="about">
-  <svg class="splash splash-about" viewBox="0 0 400 300" aria-hidden="true">
-    <g filter="url(#watercolor2)">
-      <ellipse cx="200" cy="150" rx="130" ry="85" fill="#2b8a8f" opacity="0.2"/>
-      <ellipse cx="240" cy="130" rx="80" ry="55" fill="#f0b429" opacity="0.18"/>
-    </g>
-  </svg>
+<!-- ═════════════ ABOUT · 10 m ═════════════ -->
+<section id="about" data-depth="10">
+  <div class="rays" aria-hidden="true" style="opacity:0.6"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="container">
     <div class="section-head reveal">
-      <p class="section-label">fig. 01 — about</p>
-      <h2>Science of <em style="font-style:italic; color:var(--coral)">Signals</em></h2>
+      <p class="depth-line"><b>10 m</b> 01 · about</p>
+      <h2>Science of <em>signals</em></h2>
     </div>
     <div class="about-grid">
       <div class="about-text reveal">
-        <p>
-          I'm a scientist and engineer at <strong>Integral Consulting, Inc.</strong>, working at the intersection of <span class="highlight teal">ocean acoustics</span>, novel hardware, and machine learning. My work spans underwater soundscape monitoring and acoustic vector sensor analysis.
-        </p>
-        <p>
-          I hold a B.A. and B.E. from <strong>Dartmouth College</strong>, where my honors thesis developed a structural health monitoring system for underwater turbines using passive acoustic monitoring. I'm also an Engineer-in-Training (EIT).
-        </p>
-        <p>
-          Outside the lab, I've captained Dartmouth's cheer team after competing in the sport for 17 years, co-led a Dartmouth Humanitarian Engineering project, and pursued a range of creative side projects.
-        </p>
-        <div class="skills-block">
-          <h3>things in my toolbox ↓</h3>
-          <div class="skill-tags">
-            <span class="tag">Python</span>
-            <span class="tag">PyTorch</span>
-            <span class="tag">TensorFlow</span>
-            <span class="tag">MATLAB</span>
-            <span class="tag">Julia</span>
-            <span class="tag">Ansys CFD</span>
-            <span class="tag">Signal Processing</span>
-            <span class="tag">Acoustics</span>
-            <span class="tag">Machine Learning</span>
-            <span class="tag">Numerical Methods</span>
-            <span class="tag">LTSpice</span>
-            <span class="tag">Acoustic Vector Sensors</span>
+        <p>Most of what I work on comes back to one question: given a few sensors and a noisy recording, how much can you learn about the sources in it? I've spent the last few years answering it underwater, with acoustic vector sensors, hydrophones, and sonar.</p>
+        <p>At <strong>Integral Consulting</strong> I developed a way to filter vector sensor data by the direction sound arrives from, so the level of one source can be measured without everything around it. That work became a patent, two peer-reviewed papers, and an invited talk at the Acoustical Society of America. I also led a sonar perception model for an underwater vehicle and designed a small, efficient listening system for marine protected areas.</p>
+        <p>Before that, my <strong>Dartmouth</strong> thesis asked whether you can hear a cracked turbine blade before it fails. I'm now at <strong>Draper</strong>, working on signal processing for acoustic vector sensors.</p>
+        <div class="skills">
+          <div>
+            <h3>Signal processing</h3>
+            <div class="skill-tags">
+              <span class="tag">time–frequency analysis</span>
+              <span class="tag">array processing</span>
+              <span class="tag">source localization</span>
+              <span class="tag">directional filtering</span>
+              <span class="tag">sound field estimation</span>
+              <span class="tag">MFCCs &amp; spectral descriptors</span>
+            </div>
+          </div>
+          <div>
+            <h3>Machine learning</h3>
+            <div class="skill-tags">
+              <span class="tag">PyTorch</span>
+              <span class="tag">TensorFlow</span>
+              <span class="tag">CNNs</span>
+              <span class="tag">random forests</span>
+              <span class="tag">sensor fusion</span>
+              <span class="tag">real-time edge inference</span>
+            </div>
+          </div>
+          <div>
+            <h3>Tools</h3>
+            <div class="skill-tags">
+              <span class="tag">Python</span>
+              <span class="tag">MATLAB</span>
+              <span class="tag">Julia</span>
+              <span class="tag">numerical methods</span>
+              <span class="tag">Ansys Fluent</span>
+            </div>
           </div>
         </div>
       </div>
-      <div class="about-whale reveal">
-        <div class="whale-wrap">
-          <img src="whale.png" alt="Humpback whale silhouette filled with a spectrogram" />
-        </div>
-        <div class="whale-caption annotation teal">
-          <svg class="arrow-svg" width="40" height="34" viewBox="0 0 40 34" aria-hidden="true">
-            <path d="M32 30 Q28 16 18 8 Q13 5 6 4" fill="none" stroke="#14505f" stroke-width="2" stroke-linecap="round" filter="url(#rough)"/>
-            <path d="M6 4 L13 2 M6 4 L10 10" fill="none" stroke="#14505f" stroke-width="2" stroke-linecap="round" filter="url(#rough)"/>
-          </svg>
-          a humpback whale-shaped spectrogram of humpback whale vocalizations
-        </div>
-      </div>
+
+      <aside class="spec glass reveal">
+        <h3>Spec sheet</h3>
+        <dl>
+          <dt>now</dt>
+          <dd><b>Draper</b>, Hardware Physics Engineer · Cambridge, MA</dd>
+          <dt>degree</dt>
+          <dd><b>Dartmouth College</b>, 2025<br />B.E. Environmental Engineering + B.A. Engineering Sciences, <i>cum laude</i></dd>
+          <dt>thesis</dt>
+          <dd>High Honors. Passive acoustic structural health monitoring for underwater turbines</dd>
+          <dt>license</dt>
+          <dd>Engineer-in-Training (EIT)</dd>
+          <dt>also</dt>
+          <dd>Captain, Dartmouth Cheer (four years, 20+ hrs/week) · mezzo-soprano since 2011</dd>
+        </dl>
+      </aside>
     </div>
   </div>
 </section>
 
-<!-- RESEARCH -->
-<section id="research">
-  <svg class="splash splash-research-1" viewBox="0 0 400 300" aria-hidden="true">
-    <g filter="url(#watercolor)">
-      <ellipse cx="190" cy="150" rx="140" ry="90" fill="#14505f" opacity="0.22"/>
-      <ellipse cx="230" cy="170" rx="90" ry="60" fill="#2b8a8f" opacity="0.2"/>
-    </g>
-  </svg>
-  <svg class="splash splash-research-2" viewBox="0 0 400 300" aria-hidden="true">
-    <g filter="url(#watercolor2)">
-      <ellipse cx="200" cy="150" rx="150" ry="95" fill="#6b4f9e" opacity="0.16"/>
-      <ellipse cx="165" cy="130" rx="90" ry="60" fill="#e0562a" opacity="0.15"/>
-    </g>
-  </svg>
+<!-- ═════════════ EXPERIENCE · 40 m ═════════════ -->
+<section id="experience" data-depth="40">
   <div class="container">
     <div class="section-head reveal">
-      <p class="section-label">fig. 02 — research</p>
-      <h2>What I <span class="highlight">Work On</span></h2>
-      <br/><span class="section-note">field notes from above &amp; below the waterline ~</span>
+      <p class="depth-line"><b>40 m</b> 02 · experience</p>
+      <h2>Where I've <em>worked</em></h2>
     </div>
-    <div class="research-grid">
-
-      <div class="research-card reveal">
-        <span class="tape top-center"></span>
-        <span class="card-num">01</span>
-        <h3>Acoustic Vector Sensor Analysis</h3>
-        <p>Developing novel visualization and data processing methods for single-hydrophone localization and soundscape monitoring, with applications in offshore energy permitting and sound field verification.</p>
-        <div class="media-slot">
-          <img src="avs-visualization.png" alt="Acoustic vector sensor visualization" />
-        </div>
-        <p class="fig-caption">↑ one hydrophone, a whole compass of sound</p>
-        <a href="https://doi.org/10.1121/10.0036394" target="_blank" class="card-link">→ See related publications</a>
+    <div class="timeline">
+      <div class="t-item now reveal">
+        <p class="t-when">Aug 2026 – present</p>
+        <h3>Charles Stark Draper Laboratory</h3>
+        <p class="t-role">Hardware Physics Engineer (MTS II) · Cambridge, MA</p>
+        <ul><li>Signal processing for acoustic vector sensors.</li></ul>
       </div>
-
-      <div class="research-card reveal">
-        <span class="tape teal top-center"></span>
-        <span class="card-num">02</span>
-        <h3>Computer Vision for Lost Fishing Gear Detection</h3>
-        <p>Developing a computer vision machine learning system integrated with an unmanned underwater vehicle (UUV) to detect lost fishing gear in the water column — gear that poses a secondary entanglement risk to marine mammals and other protected species.</p>
-        <div class="media-slot">
-          <img src="auv.png" alt="Lost fishing gear detection" />
-        </div>
-        <p class="fig-caption">↑ teaching a robot to spot ghost gear</p>
+      <div class="t-item reveal">
+        <p class="t-when">Apr 2024 – Aug 2026</p>
+        <h3>Integral Consulting, Inc.</h3>
+        <p class="t-role">Acoustics Scientist · Santa Cruz, CA</p>
+        <ul>
+          <li>Invented directional filtering methods for vector sensor data that isolate a target source from competing noise. Patent, two peer-reviewed papers, three conference talks.</li>
+          <li>Technical lead on a navigation-aided sonar perception model for a UUV, fusing vehicle control telemetry with sonar to classify features in floating offshore wind lease areas.</li>
+          <li>Designed a compact passive acoustic monitor for detecting vessels in marine protected areas; first field tests near a South American fishery in 2026.</li>
+          <li>Briefed clients and turned analyses into recommendations; supported proposal development.</li>
+        </ul>
       </div>
-
-      <div class="research-card reveal">
-        <span class="tape top-center"></span>
-        <span class="card-num">03</span>
-        <h3>ML-Based Surf Quality Prediction</h3>
-        <p>Advancing machine learning post-processing of hydrostatic wave models (XBeach) to produce more accurate surf quality analysis.</p>
-        <div class="media-slot">
-          <img src="surf-quality.png" alt="Surf model output" />
-        </div>
-        <p class="fig-caption">↑ where the model meets the lineup</p>
+      <div class="t-item reveal">
+        <p class="t-when">Apr 2024 – Jun 2025</p>
+        <h3>Thayer School of Engineering, Dartmouth</h3>
+        <p class="t-role">Thesis student &amp; Mazilu Fellow · MECC team founder &amp; computational lead</p>
+        <ul>
+          <li>High Honors thesis on detecting turbine blade damage from sound (advisor: Benoit Cushman-Roisin).</li>
+          <li>Brought Dartmouth into the Marine Energy Collegiate Competition: applied, assembled the team, and made the project our engineering capstone. As computational lead, ran the Ansys Fluent modeling and the testing of our vertical-axis tidal turbine, through Phase I at UNH.</li>
+        </ul>
       </div>
-
-      <div class="research-card reveal">
-        <span class="tape teal top-center"></span>
-        <span class="card-num">04</span>
-        <h3>Seagrass Acoustic Propagation</h3>
-        <p>Field experiment at Stony Brook investigating diurnal effects of photosynthetic activity on sound propagation through shallow eelgrass meadows.</p>
-        <div class="media-slot">
-          <img src="seagrass.png" alt="Seagrass field experiment" />
-        </div>
-        <p class="fig-caption">↑ eelgrass bubbles scatter sound</p>
+      <div class="t-item reveal">
+        <p class="t-when">Jun 2022 – Aug 2023</p>
+        <h3>Stony Brook University, SoMAS</h3>
+        <p class="t-role">Research Assistant · Southampton, NY</p>
+        <ul><li>Designed and ran a field experiment on how sound propagation through eelgrass changes over the day; compared measurements to model predictions (supervisor: Joe Warren).</li></ul>
       </div>
-
-      <div class="research-card reveal">
-        <span class="tape top-center"></span>
-        <span class="card-num">05</span>
-        <h3>Vertical-Axis Tidal Turbine</h3>
-        <p>Invented and fabricated a power-productive VATT for low-flow environments as part of the Marine Energy Collegiate Competition (MECC). Led Phase I testing at UNH Chase Ocean Engineering Lab. Awarded $20k DOE grant.</p>
-        <div class="media-slot">
-          <img src="vatt.png" alt="Tidal turbine" />
-        </div>
-        <p class="fig-caption">↑ built by hand, tested in the tank</p>
-      </div>
-
-      <div class="research-card reveal">
-        <span class="tape teal top-center"></span>
-        <span class="card-num">06</span>
-        <h3>Turbine Structural Health Monitoring</h3>
-        <p>Honors thesis work: designed a tank experiment using passive acoustic monitoring to detect structural damage in underwater turbine blades. Built a custom small-scale turbine with prefabricated faults for acoustic data collection.</p>
-        <div class="media-slot">
-          <img src="turbine-experiment.png" alt="Turbine experiment" />
-        </div>
-        <p class="fig-caption">↑ listening for cracks before they grow</p>
-        <a href="https://engineering.dartmouth.edu/news/student-awarded-2024-25-mazilu-engineering-research-fellowship" target="_blank" class="card-link">→ Read more about the project</a>
-      </div>
-
     </div>
   </div>
 </section>
 
-<!-- PUBLICATIONS -->
-<section id="publications">
-  <svg class="splash splash-pubs-1" viewBox="0 0 400 300" aria-hidden="true">
-    <g filter="url(#watercolor)">
-      <ellipse cx="200" cy="150" rx="150" ry="95" fill="#2b8a8f" opacity="0.35"/>
-      <ellipse cx="240" cy="125" rx="95" ry="65" fill="#6b4f9e" opacity="0.3"/>
-    </g>
-  </svg>
-  <svg class="splash splash-pubs-2" viewBox="0 0 400 300" aria-hidden="true">
-    <g filter="url(#watercolor2)">
-      <ellipse cx="200" cy="150" rx="140" ry="90" fill="#14505f" opacity="0.45"/>
-      <ellipse cx="165" cy="175" rx="85" ry="55" fill="#f0b429" opacity="0.14"/>
-    </g>
-  </svg>
+<!-- ═════════════ RESEARCH · 80 m ═════════════ -->
+<section id="research" data-depth="80">
   <div class="container">
     <div class="section-head reveal">
-      <p class="section-label">fig. 03 — publications &amp; presentations</p>
-      <h2>Research Output</h2>
-      <p class="section-intro">Peer-reviewed publications and international conference presentations.</p>
+      <p class="depth-line"><b>80 m</b> 03 · projects</p>
+      <h2>Projects</h2>
+      <p class="section-intro">Filter by topic, or search for a method, tool or place.</p>
     </div>
-    <div class="pub-list">
 
-      <div class="pub-item reveal">
-        <span class="pub-year">2026</span>
-        <div class="pub-content">
-          <p class="pub-title">On Directional Filtering for Sound Source Verification and Source Level Estimation</p>
-          <p class="pub-venue">In: <em>Effects of Noise on Aquatic Life IV</em>, Springer, Cham — Barosin &amp; Raghukumar</p>
-        </div>
+    <div class="finder reveal" role="search">
+      <label class="finder-search">
+        <span class="visually-hidden">Search projects</span>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13 13 L17.5 17.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input type="search" id="projSearch" placeholder="Try “sonar”, “CFD”, “random forest”, “Hawaiʻi”" autocomplete="off" />
+      </label>
+      <div class="finder-chips" role="group" aria-label="Filter by topic">
+        <button type="button" data-tag="" aria-pressed="true">All <span>8</span></button>
+        <button type="button" data-tag="acoustics" aria-pressed="false">Acoustics <span>6</span></button>
+        <button type="button" data-tag="signal-processing" aria-pressed="false">Signal processing <span>4</span></button>
+        <button type="button" data-tag="machine-learning" aria-pressed="false">Machine learning <span>3</span></button>
+        <button type="button" data-tag="ocean-engineering" aria-pressed="false">Ocean engineering <span>4</span></button>
+        <button type="button" data-tag="mechanical-engineering" aria-pressed="false">Mechanical engineering <span>2</span></button>
+        <button type="button" data-tag="computational-modeling" aria-pressed="false">Computational modeling <span>3</span></button>
+        <button type="button" data-tag="marine-energy" aria-pressed="false">Marine energy <span>3</span></button>
+        <button type="button" data-tag="field-work" aria-pressed="false">Field work <span>4</span></button>
       </div>
-
-      <div class="pub-item reveal">
-        <span class="pub-year">2025</span>
-        <div class="pub-content">
-          <p class="pub-title">Towards more accurate sound field verification using directional acoustic filtering</p>
-          <p class="pub-venue"><em>JASA Express Letters</em>, 5(4) — Barosin &amp; Raghukumar</p>
-          <a href="https://doi.org/10.1121/10.0036394" class="pub-link" target="_blank">→ doi: 10.1121/10.0036394</a>
-        </div>
-      </div>
-
-      <div class="pub-item reveal">
-        <span class="pub-year">2026</span>
-        <div class="pub-content">
-          <p class="pub-title">Directional acoustic filtering for sound field estimation and verification</p>
-          <p class="pub-venue">State of the Science on Offshore Energy, Wildlife, and Fisheries — Long Island, NY (accepted)</p>
-        </div>
-      </div>
-
-      <div class="pub-item reveal">
-        <span class="pub-year">2026</span>
-        <div class="pub-content">
-          <p class="pub-title">Demonstration of a directional acoustic profiling float powered by ocean thermal energy conversion</p>
-          <p class="pub-venue">Acoustical Society of America — Philadelphia, PA (invited)</p>
-        </div>
-      </div>
-
-      <div class="pub-item reveal">
-        <span class="pub-year">2025</span>
-        <div class="pub-content">
-          <p class="pub-title">Towards more accurate sound field verification using directional acoustic filtering</p>
-          <p class="pub-venue">Acoustical Society of America — New Orleans, LA &amp; Effects of Noise on Aquatic Life, Prague</p>
-        </div>
-      </div>
-
-      <div class="pub-item reveal">
-        <span class="pub-year">2023</span>
-        <div class="pub-content">
-          <p class="pub-title">Diurnal measurements of sound attenuation (100 Hz–10 kHz) in a shallow seagrass meadow</p>
-          <p class="pub-venue">Acoustical Society of America — Sydney, Australia</p>
-        </div>
-      </div>
-
+      <p class="finder-count" id="projCount" aria-live="polite">8 projects</p>
     </div>
-    <div class="pub-waveform-strip" aria-hidden="true">
-      <div class="waveform" data-seed="19"></div>
+
+    <div class="pgrid" id="projGrid">
+      <a class="pcard glass" href="projects/directional-filtering.html" data-tags="acoustics signal-processing field-work" data-kw="vector sensor azigram direction directional filter source level sound source verification offshore noise permitting JASA patent python">
+        <div class="pc-media"><img src="avs-visualization.png" alt="Three stacked spectrograms: received level, arrival direction of each time-frequency bin, and the record after directional filtering" loading="lazy" /><span class="pc-flag">patent</span></div>
+        <div class="pc-body">
+          <p class="pc-meta">Integral Consulting · 2024–2026</p>
+          <h3>Directional filtering for acoustic vector sensors</h3>
+          <p class="pc-text">Keeping only the sound that arrives from one source. In a platform decommissioning study it removed 6.5 dB of vessel noise and left the target nearly untouched. One patent, two papers.</p>
+          <ul class="pc-tags"><li>Acoustics</li><li>Signal processing</li><li>Field work</li></ul>
+        </div>
+      </a>
+      <a class="pcard glass" href="projects/otec-float.html" data-tags="acoustics signal-processing ocean-engineering marine-energy field-work" data-kw="OTEC ocean thermal energy conversion profiling float vector sensor localization humpback whale calibration azigram elegram clustering inverse-variance fusion kalman python NOAA Hawaii Kona">
+        <div class="pc-media"><img src="float-track.jpg" alt="Map of a profiling float drift track west of Hawaii with a rose of acoustic energy by direction at each dive" loading="lazy" /><span class="pc-flag">invited talk</span></div>
+        <div class="pc-body">
+          <p class="pc-meta">Integral Consulting · 2026 · NOAA Ocean Exploration</p>
+          <h3>A directional acoustic profiling float</h3>
+          <p class="pc-text">A self-charging float with a directional sensor. It made 53 dives over two weeks off Hawaiʻi, and on one of them it located a singing humpback about 10 km away using a single sensor.</p>
+          <ul class="pc-tags"><li>Acoustics</li><li>Signal processing</li><li>Ocean engineering</li><li>Marine energy</li><li>Field work</li></ul>
+        </div>
+      </a>
+      <a class="pcard glass" href="projects/iuu-monitor.html" data-tags="acoustics signal-processing ocean-engineering field-work" data-kw="IUU illegal unreported unregulated fishing vessel detection passive acoustic monitoring PAM real-time near real time embedded software algorithm alerts remote updates COTS hydrophone Chile MAR FUTURA">
+        <div class="pc-media"><svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Diagram: a moored hydrophone and logger near the seafloor detecting engine and propeller noise from a fishing vessel at the surface">
+            <defs>
+              <linearGradient id="iuuWater" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#cfeae7"/>
+                <stop offset="1" stop-color="#5fa9ad"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="260" fill="#f4fbfa"/>
+            <rect y="70" width="400" height="190" fill="url(#iuuWater)"/>
+            <path d="M0 70 Q20 64 40 70 T80 70 T120 70 T160 70 T200 70 T240 70 T280 70 T320 70 T360 70 T400 70" fill="none" stroke="#14505f" stroke-width="1.5"/>
+            <g stroke="#10232c" stroke-width="1.5" stroke-linejoin="round" fill="#f4fbfa">
+              <path d="M232 56 L322 56 L310 74 L242 74 Z"/>
+              <path d="M254 56 L254 41 L284 41 L290 56"/>
+              <path d="M270 41 L270 26 M270 30 L292 38" fill="none"/>
+            </g>
+            <g fill="none" stroke="#e0562a" stroke-width="1.4" stroke-linecap="round">
+              <path d="M298 88 Q286 98 298 108"/>
+              <path d="M288 92 Q264 114 286 136"/>
+              <path d="M274 98 Q234 134 266 168" opacity="0.8"/>
+              <path d="M258 104 Q204 152 238 200" opacity="0.6" stroke-dasharray="4 5"/>
+            </g>
+            <path d="M0 236 L400 236 L400 260 L0 260 Z" fill="#3f5f63" opacity="0.5"/>
+            <path d="M0 236 L400 236" stroke="#10232c" stroke-width="1.5"/>
+            <path d="M110 232 L110 130" stroke="#10232c" stroke-width="1" stroke-dasharray="3 3"/>
+            <circle cx="110" cy="124" r="7" fill="#f0b429" stroke="#10232c" stroke-width="1.2"/>
+            <rect x="99" y="160" width="22" height="32" rx="5" fill="#f4fbfa" stroke="#10232c" stroke-width="1.5"/>
+            <circle cx="110" cy="198" r="3" fill="#10232c"/>
+            <rect x="103" y="230" width="14" height="6" fill="#10232c"/>
+            <g font-family="DM Mono, monospace" font-size="10" fill="#10232c" letter-spacing="0.5">
+              <text x="130" y="170">HYDROPHONE +</text>
+              <text x="130" y="183">COTS LOGGER</text>
+              <text x="244" y="218" fill="#b33d17">ENGINE + PROP NOISE</text>
+              <text x="14" y="100" fill="#14505f">VESSEL DETECTION</text>
+              <text x="14" y="113" fill="#14505f">→ EMAIL ALERT</text>
+              <text x="320" y="252" fill="#f4fbfa">SEAFLOOR</text>
+            </g>
+          </svg><span class="pc-flag">field-tested</span></div>
+        <div class="pc-body">
+          <p class="pc-meta">Integral Consulting · 2026</p>
+          <h3>Listening for illegal fishing in marine protected areas</h3>
+          <p class="pc-text">A low-cost hydrophone system that detects vessels and emails an alert to shore. I wrote all of its software, including the detection algorithm. Field-tested in Chile.</p>
+          <ul class="pc-tags"><li>Acoustics</li><li>Signal processing</li><li>Ocean engineering</li><li>Field work</li></ul>
+        </div>
+      </a>
+      <a class="pcard glass" href="projects/uuv-sonar.html" data-tags="machine-learning acoustics ocean-engineering computational-modeling" data-kw="sonar forward-looking UUV AUV autonomous underwater vehicle object detection computer vision image processing sensor fusion synthetic data Blender TensorFlow python offshore wind entanglement whales">
+        <div class="pc-media"><img src="gear-sonar.jpg" alt="Forward-looking sonar image of shell-fouled rope" loading="lazy" /></div>
+        <div class="pc-body">
+          <p class="pc-meta">Integral Consulting · technical lead</p>
+          <h3>Finding lost fishing gear on offshore wind moorings</h3>
+          <p class="pc-text">A perception model for an underwater vehicle that searches wind farm moorings for snagged fishing gear. With no real examples to learn from, it was trained on synthetic sonar images rendered from 3D scenes.</p>
+          <ul class="pc-tags"><li>Machine learning</li><li>Acoustics</li><li>Ocean engineering</li><li>Computational modeling</li></ul>
+        </div>
+      </a>
+      <a class="pcard glass" href="projects/turbine-thesis.html" data-tags="acoustics machine-learning signal-processing mechanical-engineering marine-energy" data-kw="thesis structural health monitoring fault detection diagnosis MFCC GFCC LFCC gammatone mel cepstral coefficients random forest classifier auditory perception tank experiment tidal turbine python CAD Mazilu">
+        <div class="pc-media"><img src="thesis-blades.jpg" alt="Six three-blade turbine propellers: healthy, clipped, missing a blade, and three with added mass" loading="lazy" /><span class="pc-flag">high honors</span></div>
+        <div class="pc-body">
+          <p class="pc-meta">High Honors thesis · Dartmouth · 2024–2025</p>
+          <h3>Hearing blade damage in underwater turbines</h3>
+          <p class="pc-text">A model turbine, six blade conditions and one hydrophone. Random forests trained on gammatone cepstral features named the blade condition 94% of the time.</p>
+          <ul class="pc-tags"><li>Acoustics</li><li>Machine learning</li><li>Signal processing</li><li>Mechanical engineering</li><li>Marine energy</li></ul>
+        </div>
+      </a>
+      <a class="pcard glass" href="projects/tidal-turbine.html" data-tags="mechanical-engineering computational-modeling marine-energy ocean-engineering" data-kw="CFD Ansys Fluent sliding mesh turbulence SST k-omega vertical axis H-Darrieus tow tank UNH pool test torque tip speed ratio MATLAB DOE capstone founder">
+        <div class="pc-media"><img src="vatt.png" alt="The Dartmouth team with their vertical-axis tidal turbine in the UNH Chase Ocean Engineering Lab" loading="lazy" /><span class="pc-flag">$20k DOE</span></div>
+        <div class="pc-body">
+          <p class="pc-meta">Dartmouth · MECC 2024–2025</p>
+          <h3>A vertical-axis tidal turbine</h3>
+          <p class="pc-text">A small tidal turbine for oyster farms in slow water. I brought the competition to Dartmouth, then led the Ansys Fluent modeling and the testing, through Phase I at UNH.</p>
+          <ul class="pc-tags"><li>Mechanical engineering</li><li>Computational modeling</li><li>Marine energy</li><li>Ocean engineering</li></ul>
+        </div>
+      </a>
+      <a class="pcard glass" href="projects/seagrass.html" data-tags="acoustics field-work" data-kw="eelgrass Zostera marina seagrass sound attenuation propagation bubbles dissolved oxygen hydrophone pinger ASA Sydney Shinnecock">
+        <div class="pc-media"><img src="seagrass.png" alt="Eelgrass blades underwater covered in small gas bubbles" loading="lazy" /></div>
+        <div class="pc-body">
+          <p class="pc-meta">Stony Brook SoMAS · 2022–2023</p>
+          <h3>Sound in seagrass meadows</h3>
+          <p class="pc-text">My first field experiment: how a shallow eelgrass meadow's daily cycle of photosynthesis changed the way sound travelled through it.</p>
+          <ul class="pc-tags"><li>Acoustics</li><li>Field work</li></ul>
+        </div>
+      </a>
+      <a class="pcard glass" href="projects/surf-forecasts.html" data-tags="machine-learning computational-modeling" data-kw="XBeach wave model nearshore surf forecasting waves">
+        <div class="pc-media"><img src="surf-quality.png" alt="Wave model output over a surf break" loading="lazy" /></div>
+        <div class="pc-body">
+          <p class="pc-meta">Side research</p>
+          <h3>Machine learning for surf forecasts</h3>
+          <p class="pc-text">Machine learning post-processing of XBeach wave model output, to make surf quality predictions more accurate.</p>
+          <ul class="pc-tags"><li>Machine learning</li><li>Computational modeling</li></ul>
+        </div>
+      </a>
+    </div>
+    <p class="pempty" id="projEmpty" hidden>Nothing matches that yet. <button type="button" id="projReset">Clear filters</button></p>
+  </div>
+</section>
+
+<!-- ═════════════ THERMOCLINE · 200 m ═════════════ -->
+<section id="thermocline" data-depth="200" aria-label="Interlude: a waveform and its spectrogram">
+  <div class="thermo-sticky" id="thermoSticky">
+    <div class="container thermo-inner">
+      <div class="thermo-head" id="thermoHead">
+        <p class="depth-line"><b>200 m</b> thermocline</p>
+        <h2>Same signal, two views</h2>
+        <p>Top: pressure over time, which is what a hydrophone records. Bottom: the spectrogram, which spreads that energy across frequency. Most of my work happens in the second picture.</p>
+      </div>
+      <div class="scope">
+        <span class="scope-axis y1">pressure</span>
+        <span class="scope-axis y2" id="scopeFreq">freq →</span>
+        <canvas id="waveCanvas"></canvas>
+        <canvas id="specCanvas"></canvas>
+        <div class="scope-foot"><span>0 s</span><span>time →</span><span id="scopeEnd">60 s</span></div>
+        <span class="scope-note song" id="noteSong">whale song · sweeps + harmonics</span>
+        <span class="scope-note ship" id="noteShip">ship · steady low tonals</span>
+      </div>
+      <p class="thermo-caption" id="thermoCaption">Telling those two apart, and measuring one without the other, is most of the job.</p>
     </div>
   </div>
 </section>
 
-<!-- SIDE PROJECTS -->
-<section id="projects">
-  <svg class="splash splash-projects" viewBox="0 0 400 300" aria-hidden="true">
-    <g filter="url(#watercolor)">
-      <ellipse cx="200" cy="150" rx="140" ry="90" fill="#f0b429" opacity="0.2"/>
-      <ellipse cx="170" cy="170" rx="85" ry="55" fill="#e0562a" opacity="0.16"/>
-    </g>
-  </svg>
+<!-- ═════════════ PUBLICATIONS · ~1000 m ═════════════ -->
+<section id="publications" class="deep-zone" data-depth="600">
+  <div class="sofar" aria-hidden="true">
+    <svg viewBox="0 0 1440 140" preserveAspectRatio="none">
+      <path d="M0 70 C120 20 240 120 360 70 S600 20 720 70 S960 120 1080 70 S1320 20 1440 70" fill="none" stroke="#7fd4d8" stroke-width="1.2" opacity="0.45"/>
+      <path d="M0 70 C160 110 320 30 480 70 S800 110 960 70 S1280 30 1440 70" fill="none" stroke="#f0b429" stroke-width="1" opacity="0.3" stroke-dasharray="6 8"/>
+    </svg>
+  </div>
   <div class="container">
     <div class="section-head reveal">
-      <p class="section-label">fig. 04 — other projects</p>
-      <h2>Side <span class="highlight teal">Projects</span></h2>
-      <p class="section-intro">Some of my favorite passion projects.</p>
-      <span class="section-note">made for fun, kept because they work ~</span>
+      <p class="depth-line"><b>1000 m</b> 05 · publications &amp; talks</p>
+      <h2>Published &amp; <em>presented</em></h2>
+      <p class="note">Near 1000 m sits the SOFAR channel, where sound travels farthest.</p>
     </div>
-    <div class="projects-grid">
-
-      <!-- Project 1 — Synesthesia visualizer -->
-      <div class="project-card reveal">
-        <span class="tape top-center"></span>
-        <div class="project-media">
-          <img src="synesthesia-preview.png" alt="Synesthesia visualizer" />
-          <span class="project-type-badge">art + code</span>
-        </div>
-        <div class="project-info">
-          <h3>Synesthetic Music Visualizer</h3>
-          <p>I have audio-visual synesthesia — it has made me fascinated with the way the brain finds patterns. I associate different timbres (instruments) with different colors. This tool mimics the way songs appear to me.</p>
-          <div class="project-tags">
-            <span class="project-tag">Synesthesia</span>
-            <span class="project-tag">Visualization</span>
-            <span class="project-tag">Audio</span>
+    <div class="pubs-grid">
+      <div>
+        <div class="pub-group">
+          <h3>Peer-reviewed</h3>
+          <div class="paper glass reveal">
+            <span class="yr">2026</span>
+            <p class="ttl">On directional filtering for sound source verification and source level estimation</p>
+            <p class="ven"><b>Barosin, E. B.</b> &amp; Raghukumar, K. In Popper, Sisneros, Lepper &amp; Vigness-Raposa (Eds.), <em>The Effects of Noise on Aquatic Life IV</em>. Springer, Cham.</p>
           </div>
-          <br/>
-          <a href="synesthesia.html" target="_blank" class="card-link">→ Try the visualizer</a>
+          <div class="paper glass reveal">
+            <span class="yr">2025</span>
+            <p class="ttl">Towards more accurate sound field verification using directional acoustic filtering</p>
+            <p class="ven"><b>Barosin, E. B.</b> &amp; Raghukumar, K. <em>JASA Express Letters</em>, 5(4).</p>
+            <a href="https://doi.org/10.1121/10.0036394" class="card-link" target="_blank" rel="noopener">doi:10.1121/10.0036394 ↗</a>
+          </div>
+        </div>
+        <div class="pub-group reveal">
+          <h3>Patent</h3>
+          <div class="paper glass">
+            <p class="ttl">Directional filtering methods for acoustic vector sensor data</p>
+            <p class="ven">Integral Consulting, Inc. Isolating a target source from background noise by its arrival direction.</p>
+          </div>
         </div>
       </div>
 
-      <!-- Project 2 — Decision Tree -->
-      <div class="project-card reveal">
-        <span class="tape teal top-center"></span>
-        <div class="project-media">
-          <img src="decision-tree-preview.png" alt="Decision Tree EV Calculator" />
-          <span class="project-type-badge">tool</span>
+      <div class="pub-group">
+        <h3>Conference presentations</h3>
+        <div class="talk reveal">
+          <span class="when">Jun 2026</span>
+          <div><p class="ttl">Development of an autonomous detection and mitigation framework for entanglements around offshore wind farms</p><p class="meta">Raghukumar, <b>Barosin</b>, Chang, O'Brien, Voorakkara, Kramer, Escajeda, Chamberlain · State of the Science on Offshore Energy, Wildlife, and Fisheries, Long Island, NY</p></div>
         </div>
-        <div class="project-info">
-          <h3>Decision Tree EV Calculator</h3>
-          <p>An interactive GUI for building decision trees and computing expected values across branching outcomes. Useful for thinking rigorously about uncertainty.</p>
-          <div class="project-tags">
-            <span class="project-tag">Decision Theory</span>
-            <span class="project-tag">Expected Value</span>
-            <span class="project-tag">Interactive</span>
-          </div>
-          <br/>
-          <a href="decision-tree.html" target="_blank" class="card-link">→ Try the tool</a>
+        <div class="talk reveal">
+          <span class="when">Jun 2026</span>
+          <div><p class="ttl">Directional acoustic filtering for sound field estimation and verification</p><p class="meta"><b>Barosin</b> &amp; Raghukumar · State of the Science on Offshore Energy, Wildlife, and Fisheries, Long Island, NY</p></div>
         </div>
-      </div>
-
-      <!-- Project 3 — Cheer Formation Planner -->
-      <div class="project-card reveal">
-        <span class="tape top-center"></span>
-        <div class="project-media">
-          <img src="cheer-preview.png" alt="Cheer Formation Planner" />
-          <span class="project-type-badge">tool</span>
+        <div class="talk reveal">
+          <span class="when">May 2026</span>
+          <div><p class="ttl">Demonstration of a directional acoustic profiling float powered by ocean thermal energy conversion<span class="flag">invited</span></p><p class="meta"><b>Barosin</b>, Raghukumar, Chamberlain, Chang, Chao, Griffin, Joseph, Mazzloff, Ryan · Acoustical Society of America, Philadelphia, PA</p></div>
         </div>
-        <div class="project-info">
-          <h3>Cheer Formation Planner</h3>
-          <p>Cheer formation tool that I leveraged during routine design.</p>
-          <div class="project-tags">
-            <span class="project-tag">Choreography</span>
-            <span class="project-tag">Planning</span>
-            <span class="project-tag">Interactive</span>
-          </div>
-          <br/>
-          <a href="cheer-formation-planner.html" target="_blank" class="card-link">→ Try the tool</a>
+        <div class="talk reveal">
+          <span class="when">Jun 2025</span>
+          <div><p class="ttl">Towards more accurate sound field verification using directional acoustic filtering</p><p class="meta"><b>Barosin</b> &amp; Raghukumar · Effects of Noise on Aquatic Life, Prague, Czech Republic</p></div>
+        </div>
+        <div class="talk reveal">
+          <span class="when">May 2025</span>
+          <div><p class="ttl">Directional acoustic measurements around a small-scale tidal turbine</p><p class="meta">Raghukumar, <b>Barosin</b>, Cotter, Haxel, Polagye, Bassett · Acoustical Society of America, New Orleans, LA</p></div>
+        </div>
+        <div class="talk reveal">
+          <span class="when">May 2025</span>
+          <div><p class="ttl">Towards more accurate sound field verification using directional acoustic filtering</p><p class="meta"><b>Barosin</b> &amp; Raghukumar · Acoustical Society of America, New Orleans, LA</p></div>
+        </div>
+        <div class="talk reveal">
+          <span class="when">Dec 2023</span>
+          <div><p class="ttl">Diurnal measurements of sound attenuation (100 Hz–10 kHz) in a shallow seagrass (<em>Zostera marina</em>) meadow are impacted by photosynthetic activity and water column height</p><p class="meta"><b>Barosin</b> &amp; Warren · Acoustical Society of America, Sydney, Australia</p></div>
         </div>
       </div>
+    </div>
 
+    <div class="grants">
+      <h3>Grants &amp; awards</h3>
+      <div class="grant-row">
+        <div class="grant reveal"><b>$23,000</b><span>Independent Student Researcher Grant, three projects funded · Irving Institute for Energy and Society</span><small>2023</small></div>
+        <div class="grant reveal"><b>$20,000</b><span>Marine Energy Collegiate Competition · DOE Water Power Technologies Office</span><small>2024–2025</small></div>
+        <div class="grant reveal"><b>$10,000</b><span>Mazilu Engineering Research Fellowship · Thayer School, Dartmouth</span><small>2024–2025</small></div>
+        <div class="grant reveal"><b>$3,000</b><span>OOI Summer Acoustics Program · National Science Foundation</span><small>2025</small></div>
+        <div class="grant reveal"><b>$1,500</b><span>SELF Grant · Dartmouth Center for Professional Development</span><small>2022</small></div>
+        <div class="grant reveal"><b>$1,000</b><span>Down Under Funder · Acoustical Society of America</span><small>2023</small></div>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- CONTACT -->
-<section id="contact">
-  <svg class="splash splash-contact" viewBox="0 0 400 300" aria-hidden="true">
-    <g filter="url(#watercolor)">
-      <ellipse cx="200" cy="150" rx="140" ry="90" fill="#2b8a8f" opacity="0.22"/>
-      <ellipse cx="235" cy="130" rx="85" ry="58" fill="#e0562a" opacity="0.14"/>
-    </g>
-  </svg>
+<!-- ═════════════ DIRECTIONS · 2000 m ═════════════ -->
+<section id="directions" class="deep-zone" data-depth="2000">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="depth-line"><b>2000 m</b> 06 · next</p>
+      <h2>What I want to <em>work on</em></h2>
+      <p class="section-intro">Two threads from my work so far that I want to follow further, in the ocean and out of it.</p>
+    </div>
+    <div class="dir-grid">
+      <div class="dir glass reveal">
+        <svg class="dir-sketch" viewBox="0 0 64 48" aria-hidden="true">
+          <g fill="none" stroke="#e0562a" stroke-width="1.4" stroke-linecap="round">
+            <circle cx="12" cy="40" r="3" fill="#e0562a"/><circle cx="22" cy="40" r="3" fill="#e0562a"/>
+            <path d="M17 36 L44 8"/><path d="M38 7 L44 8 L43 14"/>
+            <path d="M17 36 Q32 26 54 20" opacity="0.45" stroke-dasharray="3 4"/>
+          </g>
+        </svg>
+        <p class="dir-num">01</p>
+        <h3>Spatial hearing with small arrays</h3>
+        <p>My vector sensor work comes down to this: with a few closely spaced sensors, how well can you tell where a sound came from, and can you use that to pull it out of everything else? I've worked on it underwater. Hearing aids, earbuds and headsets face the same problem with an array a few centimeters wide, a battery, and a latency budget measured in milliseconds.</p>
+        <p class="q">How far can direction-based separation go with only two or three sensors in reverberant, cluttered rooms?</p>
+        <p class="q">Where does learned source separation beat classical beamforming, and how do you combine them?</p>
+      </div>
+      <div class="dir glass reveal">
+        <svg class="dir-sketch" viewBox="0 0 64 48" aria-hidden="true">
+          <g fill="none" stroke="#f0b429" stroke-width="1.4" stroke-linecap="round">
+            <path d="M4 40 Q14 6 24 26 T42 20 T62 12"/>
+            <path d="M4 46 L62 46" opacity="0.5"/>
+            <path d="M10 46 L10 40 M19 46 L19 34 M28 46 L28 37 M37 46 L37 30 M46 46 L46 36 M55 46 L55 28" opacity="0.7"/>
+          </g>
+        </svg>
+        <p class="dir-num">02</p>
+        <h3>Machine listening informed by perception</h3>
+        <p>My thesis compared classifiers across auditory-inspired and spectral representations of the same recordings. The question I came out of it with was less about the classifier than about the representation: which ways of encoding sound hold up when the noise changes? I want to study representations grounded in how the auditory system processes sound, and test when they make models more robust, both for hearing devices and for monitoring.</p>
+        <p class="q">Do auditory-model front ends generalize better across noise conditions than learned spectrogram features?</p>
+        <p class="q">Can perceptual models tell us which errors in a listening system a person would actually notice?</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════ LISTENING · 3000 m ═════════════ -->
+<section id="listening" class="deep-zone" data-depth="3000">
+  <span class="glow g1" aria-hidden="true"></span>
+  <span class="glow g2" aria-hidden="true"></span>
+  <span class="glow g3" aria-hidden="true"></span>
+  <span class="glow g4" aria-hidden="true"></span>
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="depth-line"><b>3000 m</b> 07 · listening</p>
+      <h2>How people <em>hear</em></h2>
+    </div>
+    <div class="listen-grid">
+      <div class="listen-text reveal">
+        <p>I have <strong>audio-visual synesthesia</strong>. Instruments come with colors attached, and a piece of music has a shape I can see. It's a big part of why I pay attention to timbre.</p>
+        <p>I've also sung since 2011, as a <strong>classically trained mezzo-soprano</strong> in choirs and theater. Singing in an ensemble teaches you to hear blend, balance, and the moment one voice stops sitting inside the others.</p>
+        <p>Both keep me interested in the listener's side of acoustics: how a measurement relates to what a person actually hears.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════ CONTACT · seafloor ═════════════ -->
+<section id="contact" class="deep-zone" data-depth="3800">
   <div class="container">
     <div class="contact-inner">
       <div class="section-head reveal">
-        <p class="section-label">fig. 05 — contact</p>
-        <h2>Get in <span class="highlight">Touch</span></h2>
-        <p class="section-intro">Open to research collaborations and any other opportunity to solve an interesting problem.</p>
-        <span class="section-note">always happy to talk shop about acoustics, code, or anything in between</span>
+        <p class="depth-line"><b>4000 m</b> 08 · contact</p>
+        <h2>Get in <em>touch</em></h2>
+        <p class="section-intro">I'm glad to talk about acoustics, array signal processing, machine listening, or a research collaboration.</p>
       </div>
       <div class="contact-links reveal">
-        <a href="https://www.linkedin.com/in/emily-barosin" target="_blank" class="contact-link">
-          <span class="contact-link-label">linkedin</span>
+        <a href="https://www.linkedin.com/in/emily-barosin" target="_blank" rel="noopener" class="contact-link glass">
+          <span class="contact-link-label">LinkedIn</span>
           <span class="contact-link-value">linkedin.com/in/emily-barosin</span>
           <span class="go">→</span>
         </a>
-        <a href="https://scholar.google.com/scholar?q=Emily+Barosin" target="_blank" class="contact-link">
-          <span class="contact-link-label">scholar</span>
-          <span class="contact-link-value">Search publications</span>
+        <a href="https://scholar.google.com/scholar?q=Emily+Barosin" target="_blank" rel="noopener" class="contact-link glass">
+          <span class="contact-link-label">Scholar</span>
+          <span class="contact-link-value">Google Scholar search</span>
+          <span class="go">→</span>
+        </a>
+        <a href="https://doi.org/10.1121/10.0036394" target="_blank" rel="noopener" class="contact-link glass">
+          <span class="contact-link-label">Paper</span>
+          <span class="contact-link-value">JASA Express Letters, 2025</span>
           <span class="go">→</span>
         </a>
       </div>
     </div>
   </div>
+  <div class="seafloor" aria-hidden="true">
+    <span class="seafloor-label">4000 m · seafloor</span>
+    <svg viewBox="0 0 1440 170" preserveAspectRatio="none">
+      <path d="M0 80 Q120 60 240 78 T480 74 T720 84 T960 70 T1200 82 T1440 72 V170 H0 Z" fill="#221e17"/>
+      <path d="M0 108 Q160 92 320 106 T640 102 T960 110 T1280 98 T1440 104 V170 H0 Z" fill="#18150f"/>
+      <path d="M0 80 Q120 60 240 78 T480 74 T720 84 T960 70 T1200 82 T1440 72" fill="none" stroke="#5a5040" stroke-width="1.2"/>
+      <g fill="#7a6d56" opacity="0.6">
+        <circle cx="180" cy="92" r="2.5"/><circle cx="420" cy="88" r="1.8"/><circle cx="640" cy="96" r="2.2"/><circle cx="910" cy="84" r="1.8"/><circle cx="1180" cy="94" r="2.5"/><circle cx="1330" cy="86" r="1.8"/>
+      </g>
+      <g fill="none" stroke="#7fd4d8" stroke-width="1.4" stroke-linecap="round" opacity="0.55">
+        <path d="M1060 76 Q1056 50 1066 34 Q1072 24 1068 12"/>
+        <path d="M1074 78 Q1080 56 1072 42"/>
+        <path d="M300 76 Q296 58 304 46"/>
+      </g>
+      <g fill="#7fd4d8">
+        <circle cx="1068" cy="12" r="2.2" opacity="0.9"/><circle cx="304" cy="46" r="1.8" opacity="0.8"/>
+      </g>
+    </svg>
+  </div>
 </section>
 
-<!-- FOOTER -->
 <footer>
-  <p class="footer-hand">made with ink, watercolor &amp; code ~</p>
-  <p class="footer-mono">© 2026 Emily Barosin · acoustics &amp; signal processing</p>
+  <p>© 2026 Emily Barosin</p>
 </footer>
 
 <script>
-  // hand-drawn waveform strips: bursty envelopes like a whale-call recording
+(function () {
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function hex(h) { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+  function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+  function rgb(c) { return 'rgb(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ')'; }
+  function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  function smooth(t) { return t * t * (3 - 2 * t); }
+
+  /* ── scroll reveal ── */
+  var reveals = document.querySelectorAll('.reveal');
+  if (reduceMotion || !('IntersectionObserver' in window)) {
+    reveals.forEach(function (el) { el.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    reveals.forEach(function (el) { io.observe(el); });
+  }
+
+
+  /* ── project finder ── */
   (function () {
-    function mulberry32(a) {
-      return function () {
-        a |= 0; a = (a + 0x6D2B79F5) | 0;
-        let t = Math.imul(a ^ (a >>> 15), 1 | a);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
-    }
-    document.querySelectorAll('.waveform').forEach(function (el) {
-      const seed = parseInt(el.dataset.seed || '1', 10);
-      const rand = mulberry32(seed);
-      const n = Math.max(40, Math.floor(el.clientWidth / 7));
-      let html = '';
-      for (let i = 0; i < n; i++) {
-        const x = i / n;
-        // two call "bursts" riding on background noise
-        const burst1 = Math.exp(-Math.pow((x - 0.28) / 0.09, 2));
-        const burst2 = Math.exp(-Math.pow((x - 0.72) / 0.13, 2));
-        const env = 0.12 + 0.88 * Math.max(burst1, burst2);
-        const h = Math.max(6, Math.round(env * (0.35 + 0.65 * rand()) * 100));
-        let cls = '';
-        if (h > 62) cls = ' class="hot"';
-        else if (h > 40) cls = ' class="warm"';
-        html += '<i' + cls + ' style="height:' + h + '%"></i>';
-      }
-      el.innerHTML = html;
+    var grid = document.getElementById('projGrid');
+    if (!grid) return;
+    var cards = Array.prototype.slice.call(grid.querySelectorAll('.pcard'));
+    var chips = Array.prototype.slice.call(document.querySelectorAll('.finder-chips button'));
+    var input = document.getElementById('projSearch'), count = document.getElementById('projCount');
+    var empty = document.getElementById('projEmpty'), reset = document.getElementById('projReset');
+    var tag = '';
+    var index = cards.map(function (c) {
+      return (c.textContent + ' ' + c.dataset.kw + ' ' + c.dataset.tags.replace(/-/g, ' ')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u02bb]/g, '');
     });
+    var labels = {};
+    chips.forEach(function (b) { if (b.dataset.tag) labels[b.dataset.tag] = b.firstChild.textContent.trim(); });
+    function apply() {
+      var terms = input.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u02bb]/g, '').split(/\s+/).filter(Boolean);
+      var n = 0;
+      cards.forEach(function (c, i) {
+        var ok = (!tag || (' ' + c.dataset.tags + ' ').indexOf(' ' + tag + ' ') >= 0) &&
+                 terms.every(function (t) { return index[i].indexOf(t) >= 0; });
+        c.hidden = !ok;
+        if (ok) { n++; c.classList.add('in'); }
+        Array.prototype.forEach.call(c.querySelectorAll('.pc-tags li'), function (li) { li.classList.toggle('on', !!tag && li.textContent === labels[tag]); });
+      });
+      count.textContent = n + (n === 1 ? ' project' : ' projects') + (tag ? ' · ' + labels[tag] : '') + (terms.length ? ' · “' + input.value.trim() + '”' : '');
+      empty.hidden = n > 0;
+    }
+    chips.forEach(function (b) {
+      b.addEventListener('click', function () {
+        tag = b.dataset.tag;
+        chips.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+        apply();
+      });
+    });
+    input.addEventListener('input', apply);
+    reset.addEventListener('click', function () { input.value = ''; chips[0].click(); input.focus(); });
   })();
 
-  // scroll reveal
-  (function () {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
+  /* ── the recording: real data from thermocline-data.js (tools/wav_to_thermocline.py) if present,
+        otherwise a synthetic humpback-like song + a passing ship ── */
+  var D = window.THERMO_DATA || null;
+  function b64(str, signed) {
+    var bin = atob(str), out = signed ? new Int8Array(bin.length) : new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  var SW = D ? D.w : 360, SH = D ? D.h : 128;
+  var rand = mulberry32(42);
+  var units = [
+    { t0: 0.04, d: 0.07, f0: 0.10, f1: 0.30, a: 1.0 },
+    { t0: 0.13, d: 0.05, f0: 0.34, f1: 0.20, a: 0.8 },
+    { t0: 0.20, d: 0.09, f0: 0.08, f1: 0.10, a: 1.1 },
+    { t0: 0.31, d: 0.06, f0: 0.14, f1: 0.42, a: 0.9 },
+    { t0: 0.39, d: 0.04, f0: 0.46, f1: 0.30, a: 0.6 },
+    { t0: 0.46, d: 0.08, f0: 0.09, f1: 0.26, a: 1.0 },
+    { t0: 0.57, d: 0.05, f0: 0.30, f1: 0.16, a: 0.7 },
+    { t0: 0.66, d: 0.09, f0: 0.10, f1: 0.12, a: 0.9 },
+    { t0: 0.78, d: 0.06, f0: 0.15, f1: 0.38, a: 0.8 },
+    { t0: 0.88, d: 0.07, f0: 0.36, f1: 0.18, a: 0.7 }
+  ];
+  function shipEnv(t) { return Math.exp(-Math.pow((t - 0.72) / 0.2, 2)); }
+  function unitAt(t, fn) {
+    for (var i = 0; i < units.length; i++) {
+      var u = units[i], x = (t - u.t0) / u.d;
+      if (x >= 0 && x <= 1) fn(u, x);
+    }
+  }
+  var cmapStops = [[0, '#06141b'], [0.28, '#14505f'], [0.5, '#2b8a8f'], [0.7, '#f0b429'], [0.86, '#e0562a'], [1, '#fff1d0']].map(function (s) { return [s[0], hex(s[1])]; });
+  function cmap(v) {
+    for (var i = 1; i < cmapStops.length; i++) {
+      if (v <= cmapStops[i][0]) {
+        var a = cmapStops[i - 1], b = cmapStops[i];
+        return mix(a[1], b[1], (v - a[0]) / (b[0] - a[0]));
+      }
+    }
+    return cmapStops[cmapStops.length - 1][1];
+  }
+
+  var off = document.createElement('canvas');
+  off.width = SW; off.height = SH;
+  (function buildSpectrogram() {
+    var ctx = off.getContext('2d');
+    var img = ctx.createImageData(SW, SH);
+    if (D) {
+      var px = b64(D.spec);
+      for (var k = 0; k < SW * SH; k++) {
+        var cc = cmap(px[k] / 255);
+        img.data[k * 4] = cc[0]; img.data[k * 4 + 1] = cc[1]; img.data[k * 4 + 2] = cc[2]; img.data[k * 4 + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
       return;
     }
-    const io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    for (var x = 0; x < SW; x++) {
+      var t = x / SW, se = shipEnv(t);
+      var col = new Float32Array(SH);
+      for (var y = 0; y < SH; y++) {
+        var f = 1 - y / SH;
+        col[y] = 0.004 * (0.5 + rand()) * (1 + 6 * Math.pow(1 - f, 4)) + se * 0.03 * Math.pow(1 - f, 6);
+        for (var k = 1; k <= 3; k++) col[y] += se * 0.22 * Math.exp(-Math.pow((f - 0.045 * k) / 0.006, 2));
+      }
+      unitAt(t, function (u, p) {
+        var fc = u.f0 + (u.f1 - u.f0) * smooth(p);
+        var env = Math.pow(Math.sin(Math.PI * p), 0.7) * u.a;
+        for (var h = 1; h <= 4; h++) {
+          var fh = fc * h;
+          if (fh > 1) break;
+          for (var y2 = 0; y2 < SH; y2++) {
+            var ff = 1 - y2 / SH;
+            col[y2] += env * Math.pow(0.55, h - 1) * Math.exp(-Math.pow((ff - fh) / 0.011, 2));
+          }
+        }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+      for (var y3 = 0; y3 < SH; y3++) {
+        var db = Math.log10(col[y3] + 1e-4);
+        var v = clamp((db + 2.9) / 2.9, 0, 1);
+        var c = cmap(v), i = (y3 * SW + x) * 4;
+        img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
   })();
-</script>
 
+  var wMin = D ? b64(D.wmin, true) : null, wMax = D ? b64(D.wmax, true) : null;
+  var NW = D ? wMin.length : 1400, wave = new Float32Array(NW);
+  (function buildWave() {
+    if (D) return;
+    var r = mulberry32(7), phase = 0;
+    for (var n = 0; n < NW; n++) {
+      var t = n / NW, amp = 0.08 + 0.35 * shipEnv(t) * (0.6 + 0.4 * r());
+      unitAt(t, function (u, p) { amp += 0.85 * u.a * Math.pow(Math.sin(Math.PI * p), 0.7); });
+      phase += 0.9 + r() * 1.6;
+      wave[n] = clamp(amp, 0, 1) * Math.sin(phase) * (0.7 + 0.3 * r());
+    }
+  })();
+
+  var waveCanvas = document.getElementById('waveCanvas');
+  var specCanvas = document.getElementById('specCanvas');
+  var noteSong = document.getElementById('noteSong');
+  var noteShip = document.getElementById('noteShip');
+  var thermoCaption = document.getElementById('thermoCaption');
+  /* label positions as fractions of the spectrogram: [x (time), y (from top)] */
+  var NOTES = (D && D.notes) || { song: [0.33, 0.08], ship: [0.56, 0.66] };
+  if (D) {
+    document.getElementById('scopeEnd').textContent = D.duration + ' s';
+    document.getElementById('scopeFreq').textContent = 'freq → ' + (D.fmax >= 1000 ? D.fmax / 1000 + ' kHz' : D.fmax + ' Hz');
+    if (D.songLabel) noteSong.textContent = D.songLabel;
+    if (D.shipLabel) noteShip.textContent = D.shipLabel;
+  }
+  function sizeCanvas(c) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    c.width = Math.round(c.clientWidth * dpr); c.height = Math.round(c.clientHeight * dpr);
+  }
+  var lastP = -1;
+  function drawScope(p) {
+    lastP = p;
+    var wc = waveCanvas.getContext('2d'), W = waveCanvas.width, H = waveCanvas.height;
+    wc.clearRect(0, 0, W, H);
+    wc.strokeStyle = 'rgba(233,243,241,0.18)'; wc.lineWidth = 1;
+    wc.beginPath(); wc.moveTo(0, H / 2); wc.lineTo(W, H / 2); wc.stroke();
+    var upto = Math.floor(NW * p);
+    wc.strokeStyle = '#7fd4d8'; wc.lineWidth = Math.max(1, W / 900);
+    wc.beginPath();
+    for (var n = 0; n < upto; n++) {
+      var x = (n / NW) * W;
+      if (D) {
+        wc.moveTo(x, H / 2 - (wMax[n] / 127) * H * 0.46);
+        wc.lineTo(x, H / 2 - (wMin[n] / 127) * H * 0.46 + 0.5);
+      } else {
+        var y = H / 2 - wave[n] * H * 0.46;
+        if (n === 0) wc.moveTo(x, y); else wc.lineTo(x, y);
+      }
+    }
+    wc.stroke();
+
+    var sc = specCanvas.getContext('2d'), SWc = specCanvas.width, SHc = specCanvas.height;
+    sc.fillStyle = '#06141b'; sc.fillRect(0, 0, SWc, SHc);
+    sc.imageSmoothingEnabled = true;
+    var cols = Math.max(1, Math.floor(SW * p));
+    if (p > 0) sc.drawImage(off, 0, 0, cols, SH, 0, 0, (cols / SW) * SWc, SHc);
+    if (p > 0 && p < 1) {
+      sc.fillStyle = '#e0562a'; sc.fillRect(p * SWc - 1, 0, 2, SHc);
+      wc.fillStyle = '#e0562a'; wc.fillRect(p * W - 1, 0, 2, H);
+    }
+    noteSong.classList.toggle('on', p > NOTES.song[0] + 0.03);
+    noteShip.classList.toggle('on', p > NOTES.ship[0] + 0.03);
+    thermoCaption.classList.toggle('on', p > 0.92);
+  }
+  function placeNotes() {
+    var scope = specCanvas.parentElement;
+    var sr = specCanvas.getBoundingClientRect(), pr = scope.getBoundingClientRect();
+    var left = sr.left - pr.left, top = sr.top - pr.top;
+    function fit(el, x) { return Math.max(left, Math.min(left + sr.width * x, left + sr.width - el.offsetWidth - 6)); }
+    noteSong.style.left = fit(noteSong, NOTES.song[0]) + 'px';
+    noteSong.style.top = (top + sr.height * NOTES.song[1]) + 'px';
+    noteShip.style.left = fit(noteShip, NOTES.ship[0]) + 'px';
+    noteShip.style.top = (top + sr.height * NOTES.ship[1]) + 'px';
+  }
+
+  /* ── depth: map scroll position onto section depths ── */
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section[data-depth]'));
+  var marker = document.getElementById('gaugeMarker');
+  var fill = document.getElementById('gaugeFill');
+  var depthNum = document.getElementById('depthNum');
+  var depthPill = document.getElementById('depthPill');
+  var thermo = document.getElementById('thermocline');
+  var thermoSticky = document.getElementById('thermoSticky');
+  var thermoHead = document.getElementById('thermoHead');
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-links a'));
+  var cs = getComputedStyle(document.documentElement);
+  var TOP = hex(cs.getPropertyValue('--d3').trim()), BOT = hex(cs.getPropertyValue('--d4').trim());
+  var INK = hex('#10232c'), LIGHT = hex('#e9f3f1');
+  var snowCanvas = document.getElementById('snow');
+  var snowAlpha = 0;
+
+  function depthAt(y) {
+    var docEnd = document.documentElement.scrollHeight;
+    for (var i = 0; i < sections.length; i++) {
+      var s = sections[i], top = s.offsetTop;
+      var nextTop = i + 1 < sections.length ? sections[i + 1].offsetTop : docEnd;
+      if (y < nextTop || i === sections.length - 1) {
+        var d0 = +s.dataset.depth, d1 = i + 1 < sections.length ? +sections[i + 1].dataset.depth : 4000;
+        return d0 + (d1 - d0) * clamp((y - top) / (nextTop - top), 0, 1);
+      }
+    }
+    return 0;
+  }
+
+  function onScroll() {
+    var y = window.scrollY, vh = window.innerHeight;
+    var depth = depthAt(y + vh * 0.4);
+    var shown = depth < 100 ? Math.round(depth) : Math.round(depth / 10) * 10;
+    depthNum.textContent = shown.toLocaleString();
+    depthPill.textContent = shown.toLocaleString();
+    var pos = Math.sqrt(clamp(depth, 0, 4000) / 4000) * 100;
+    marker.style.top = pos + '%';
+    fill.style.height = pos + '%';
+
+    var tTop = thermo.offsetTop, tLen = thermo.offsetHeight - vh;
+    var p = clamp((y - tTop) / tLen, 0, 1);
+    var colorT = smooth(clamp((p - 0.05) / 0.6, 0, 1));
+    thermoSticky.style.background = rgb(mix(TOP, BOT, colorT));
+    thermoHead.style.color = rgb(mix(INK, LIGHT, smooth(clamp((colorT - 0.3) / 0.4, 0, 1))));
+    var drawP = reduceMotion ? 1 : clamp((p - 0.08) / 0.8, 0, 1);
+    if (Math.abs(drawP - lastP) > 0.001) drawScope(drawP);
+
+    document.body.classList.toggle('deep', y + 60 > tTop + tLen * 0.45);
+
+    snowAlpha = clamp((depth - 160) / 500, 0, 1);
+    snowCanvas.style.opacity = snowAlpha;
+
+    var probe = y + vh * 0.35, active = null;
+    navLinks.forEach(function (a) {
+      var el = document.querySelector(a.getAttribute('href'));
+      if (el && el.offsetTop <= probe) active = a;
+    });
+    navLinks.forEach(function (a) { a.classList.toggle('active', a === active); });
+  }
+
+  /* ── marine snow ── */
+  var flakes = [], sctx = snowCanvas.getContext('2d'), lastY = window.scrollY;
+  function sizeSnow() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    snowCanvas.width = innerWidth * dpr; snowCanvas.height = innerHeight * dpr;
+    sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = Math.round(Math.min(110, innerWidth * innerHeight / 14000));
+    var r = mulberry32(3);
+    flakes = [];
+    for (var i = 0; i < n; i++) flakes.push({ x: r() * innerWidth, y: r() * innerHeight, z: 0.3 + r() * 0.7, s: 0.6 + r() * 1.6, w: r() * 6.28 });
+  }
+  function drawSnow(dt) {
+    sctx.clearRect(0, 0, innerWidth, innerHeight);
+    var dy = window.scrollY - lastY; lastY = window.scrollY;
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      if (!reduceMotion) {
+        f.y += (0.12 * f.z) * dt - dy * 0.35 * f.z;
+        f.w += 0.01 * dt;
+        f.x += Math.sin(f.w) * 0.08 * f.z;
+      }
+      if (f.y > innerHeight + 4) f.y -= innerHeight + 8;
+      if (f.y < -4) f.y += innerHeight + 8;
+      if (f.x > innerWidth) f.x -= innerWidth;
+      if (f.x < 0) f.x += innerWidth;
+      sctx.fillStyle = 'rgba(214,232,226,' + (0.25 + 0.55 * f.z) + ')';
+      sctx.beginPath(); sctx.arc(f.x, f.y, f.s * f.z, 0, 6.283); sctx.fill();
+    }
+  }
+  var lastT = performance.now();
+  function loop(now) {
+    var dt = Math.min(3, (now - lastT) / 16.7); lastT = now;
+    if (snowAlpha > 0.01) drawSnow(dt); else lastY = window.scrollY;
+    requestAnimationFrame(loop);
+  }
+
+  var ticking = false;
+  window.addEventListener('scroll', function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(function () { onScroll(); ticking = false; }); }
+  }, { passive: true });
+  function onResize() {
+    sizeCanvas(waveCanvas); sizeCanvas(specCanvas); sizeSnow(); placeNotes();
+    lastP = -1; onScroll();
+    if (reduceMotion) drawSnow(0);
+  }
+  window.addEventListener('resize', onResize);
+  window.addEventListener('load', onResize);
+  onResize();
+  if (!reduceMotion) requestAnimationFrame(loop);
+})();
+</script>
 </body>
 </html>

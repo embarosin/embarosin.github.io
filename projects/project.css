@@ -1,0 +1,169 @@
+/* Shared styles for project pages. Same depth system as index.html. */
+:root {
+  --ink: #10232c;
+  --ink-soft: #34505b;
+  --muted: #5b7680;
+  --ocean: #14505f;
+  --teal: #2b8a8f;
+  --coral: #e0562a;
+  --gold: #f0b429;
+  --cyan: #7fd4d8;
+  --light: #e9f3f1;
+  --light-soft: rgba(233, 243, 241, 0.74);
+  --light-faint: rgba(233, 243, 241, 0.5);
+  --d0: #f4fbfa; --d0b: #e4f4f1; --d1: #d4ede9; --d2: #bfe3df; --d3: #a3d3cf;
+  --d4: #123f4b; --d5: #0d3240; --d6: #0a2530; --d7: #071b23; --d8: #040f14; --d9: #02080b;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'DM Sans', sans-serif; overflow-x: hidden; min-height: 100vh; display: flex; flex-direction: column; }
+a { color: inherit; }
+img { max-width: 100%; }
+::selection { background: rgba(43, 138, 143, 0.35); }
+
+/* zones: research pages sit in sunlit water, logbook pages at depth */
+body.zone-light { background: linear-gradient(180deg, var(--d1) 0, var(--d2) 55%, var(--d3) 100%); color: var(--ink); }
+body.zone-deep  { background: linear-gradient(180deg, var(--d4) 0, var(--d5) 50%, var(--d6) 100%); color: var(--light); }
+body.zone-light { --accent: var(--coral); --label: var(--ocean); --text-soft: var(--ink-soft); --rule: rgba(20, 80, 95, 0.3); }
+body.zone-deep  { --accent: var(--gold);  --label: var(--cyan);  --text-soft: var(--light-soft); --rule: rgba(233, 243, 241, 0.16); }
+
+.glass {
+  border-radius: 14px;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.zone-light .glass { background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(16, 35, 44, 0.1); box-shadow: 0 12px 34px rgba(20, 80, 95, 0.12); }
+.zone-deep .glass  { background: rgba(233, 243, 241, 0.045); border: 1px solid rgba(233, 243, 241, 0.14); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35); }
+
+/* light rays near the surface, marine snow at depth (static, CSS only) */
+.atmos { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.zone-light .atmos {
+  background:
+    linear-gradient(105deg, transparent 8%, rgba(255, 255, 255, 0.35) 12%, transparent 18%),
+    linear-gradient(100deg, transparent 38%, rgba(255, 255, 255, 0.25) 42%, transparent 47%),
+    linear-gradient(108deg, transparent 66%, rgba(255, 255, 255, 0.3) 71%, transparent 77%);
+  filter: blur(6px);
+}
+.zone-deep .atmos {
+  background-image:
+    radial-gradient(1.4px 1.4px at 12% 18%, rgba(214, 232, 226, 0.55), transparent),
+    radial-gradient(1px 1px at 27% 64%, rgba(214, 232, 226, 0.45), transparent),
+    radial-gradient(1.8px 1.8px at 44% 32%, rgba(214, 232, 226, 0.5), transparent),
+    radial-gradient(1px 1px at 58% 82%, rgba(214, 232, 226, 0.4), transparent),
+    radial-gradient(1.4px 1.4px at 71% 12%, rgba(214, 232, 226, 0.5), transparent),
+    radial-gradient(1px 1px at 83% 52%, rgba(214, 232, 226, 0.45), transparent),
+    radial-gradient(1.6px 1.6px at 92% 76%, rgba(214, 232, 226, 0.5), transparent),
+    radial-gradient(1px 1px at 6% 88%, rgba(214, 232, 226, 0.4), transparent);
+  background-size: 420px 420px;
+}
+
+/* nav */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: 0.95rem 3rem;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.zone-light nav { background: rgba(212, 237, 233, 0.78); border-bottom: 1px solid rgba(16, 35, 44, 0.12); }
+.zone-deep nav  { background: rgba(7, 27, 35, 0.72); border-bottom: 1px solid rgba(233, 243, 241, 0.12); }
+.nav-name { font-family: 'Fraunces', serif; font-weight: 600; font-size: 1.2rem; text-decoration: none; white-space: nowrap; }
+.nav-back {
+  font-family: 'DM Mono', monospace; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase;
+  text-decoration: none; opacity: 0.75; padding-bottom: 3px; border-bottom: 1.5px solid transparent; white-space: nowrap;
+}
+.nav-back:hover { opacity: 1; border-color: var(--accent); }
+
+main { position: relative; z-index: 2; flex: 1; }
+.container { max-width: 1080px; margin: 0 auto; padding: 0 3rem; }
+
+/* header */
+.p-head { padding: 5rem 0 2.6rem; }
+.depth-line {
+  display: flex; align-items: center; gap: 1rem;
+  font-family: 'DM Mono', monospace; font-size: 0.66rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--label); margin-bottom: 1.4rem;
+}
+.depth-line b { font-weight: 500; color: var(--accent); }
+.depth-line::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, currentColor, transparent); opacity: 0.45; }
+h1 { font-family: 'Fraunces', serif; font-size: clamp(2.4rem, 5vw, 4rem); font-weight: 600; line-height: 1.04; max-width: 20ch; margin-bottom: 1rem; }
+.p-where { font-family: 'DM Mono', monospace; font-size: 0.74rem; letter-spacing: 0.08em; color: var(--label); margin-bottom: 1.8rem; }
+.p-lede { font-family: 'Fraunces', serif; font-weight: 300; font-size: clamp(1.2rem, 2vw, 1.5rem); line-height: 1.45; max-width: 40ch; }
+
+/* figure */
+.p-fig { padding: 12px 12px 0.9rem; margin-bottom: 4rem; }
+.p-fig img, .p-fig svg { display: block; width: 100%; height: auto; border-radius: 8px; }
+.p-fig.narrow { max-width: 760px; }
+.p-fig figcaption { font-size: 0.86rem; line-height: 1.5; color: var(--text-soft); padding: 0.85rem 0.3rem 0.1rem; }
+.p-fig figcaption .mono { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; display: block; margin-bottom: 0.2rem; color: var(--label); }
+
+/* body + sheet */
+.p-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 4rem; align-items: start; padding-bottom: 5rem; }
+.p-body section + section { margin-top: 2.6rem; }
+.p-body h2 {
+  font-family: 'DM Mono', monospace; font-size: 0.66rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 400;
+  color: var(--label); margin-bottom: 0.8rem; padding-left: 1.2rem; border-left: 2px solid var(--accent);
+}
+.p-body p { font-size: 1.02rem; line-height: 1.85; color: var(--text-soft); margin-bottom: 1rem; }
+.p-body p:last-child { margin-bottom: 0; }
+.p-body strong { font-weight: 600; }
+.zone-light .p-body strong { color: var(--ink); }
+.zone-deep .p-body strong { color: var(--light); }
+.p-body a { text-decoration-color: var(--accent); text-underline-offset: 3px; }
+
+.sheet { padding: 1.8rem 1.7rem 1.6rem; position: sticky; top: 90px; }
+.sheet h3 { font-family: 'DM Mono', monospace; font-size: 0.64rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 400; color: var(--label); margin-bottom: 1.2rem; }
+.sheet dl { display: grid; grid-template-columns: auto 1fr; gap: 0.85rem 1.2rem; }
+.sheet dt { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); padding-top: 0.22rem; }
+.sheet dd { font-size: 0.9rem; line-height: 1.55; color: var(--text-soft); }
+.sheet dd a { color: var(--accent); text-decoration: none; border-bottom: 1px solid currentColor; }
+
+/* outputs */
+.p-outputs { padding: 3rem 0 4.5rem; border-top: 1px solid var(--rule); }
+.p-outputs h2 { font-family: 'DM Mono', monospace; font-size: 0.66rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 400; color: var(--label); margin-bottom: 1.4rem; }
+.cite { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); }
+.cite:first-of-type { padding-top: 0; }
+.cite .kind { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); padding-top: 0.25rem; }
+.cite .ttl { font-family: 'Fraunces', serif; font-size: 1.02rem; line-height: 1.45; }
+.cite .meta { font-size: 0.82rem; line-height: 1.55; color: var(--text-soft); margin-top: 0.25rem; }
+.cite .meta b { font-weight: 600; }
+.cite a { font-family: 'DM Mono', monospace; font-size: 0.66rem; letter-spacing: 0.06em; color: var(--accent); text-decoration: none; border-bottom: 1px solid currentColor; display: inline-block; margin-top: 0.45rem; }
+
+/* pager */
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; padding-bottom: 5rem; }
+.pager a { display: block; padding: 1.3rem 1.5rem; text-decoration: none; transition: transform 0.25s ease, border-color 0.25s ease; }
+.pager a:hover { transform: translateY(-3px); border-color: var(--accent); }
+.pager .dir { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
+.pager .t { font-family: 'Fraunces', serif; font-size: 1.15rem; font-weight: 600; line-height: 1.3; margin-top: 0.35rem; }
+.pager .next { text-align: right; }
+
+.depth-pill {
+  position: fixed; right: 14px; bottom: 14px; z-index: 50;
+  font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.06em;
+  padding: 0.4rem 0.75rem; border: 1px solid currentColor; border-radius: 999px;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); pointer-events: none;
+}
+.zone-light .depth-pill { background: rgba(244, 251, 250, 0.85); color: var(--ink); }
+.zone-deep .depth-pill  { background: rgba(7, 27, 35, 0.85); color: var(--light); }
+
+footer { position: relative; z-index: 2; background: #120f0b; text-align: center; padding: 1.6rem 2rem 2rem; }
+footer p { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(233, 243, 241, 0.4); }
+
+@media (max-width: 860px) {
+  nav { padding: 0.8rem 1.2rem; }
+  .container { padding: 0 1.4rem; }
+  .p-head { padding: 3.4rem 0 2rem; }
+  .p-fig { margin-bottom: 3rem; }
+  .p-grid { grid-template-columns: 1fr; gap: 2.6rem; padding-bottom: 3.5rem; }
+  .sheet { position: static; }
+  .cite { grid-template-columns: 1fr; gap: 0.3rem; }
+  .pager { grid-template-columns: 1fr; }
+  .pager .next { text-align: left; }
+}
+@media (max-width: 420px) {
+  .nav-name { font-size: 1.02rem; }
+  .nav-back { font-size: 0.58rem; letter-spacing: 0.06em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .pager a { transition: none; }
+}

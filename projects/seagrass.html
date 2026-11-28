@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sound in seagrass meadows · Emily Barosin</title>
+  <meta name="description" content="My first field experiment: does a seagrass meadow's daily cycle of photosynthesis change how sound travels through it?" />
+  <meta property="og:title" content="Sound in seagrass meadows · Emily Barosin" />
+  <meta property="og:description" content="My first field experiment: does a seagrass meadow's daily cycle of photosynthesis change how sound travels through it?" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&family=DM+Mono:wght@300;400;500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="project.css" />
+  <style>
+    .hero-fig { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.6fr); gap: 12px; align-items: stretch; }
+    .hero-fig img { height: 100%; object-fit: cover; }
+    .hero-fig svg { height: 100%; background: #0a2530; }
+    .strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .strip img { aspect-ratio: 4 / 3; object-fit: cover; }
+    .plots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+    .plots img { background: #fff; }
+    .prose { max-width: 68ch; }
+    .prose h2 {
+      font-family: 'DM Mono', monospace; font-size: 0.66rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 400;
+      color: var(--label); margin-bottom: 0.8rem; padding-left: 1.2rem; border-left: 2px solid var(--accent);
+    }
+    .prose p { font-size: 1.02rem; line-height: 1.85; color: var(--text-soft); margin-bottom: 1rem; }
+    .prose strong { color: var(--light); font-weight: 600; }
+    .block { padding-bottom: 4.5rem; }
+    .lessons { list-style: none; display: grid; gap: 1rem; max-width: 68ch; margin: 0.4rem 0 0; }
+    .lessons li { padding-left: 1.4rem; border-left: 1px solid var(--rule); font-size: 0.98rem; line-height: 1.75; color: var(--text-soft); }
+    .lessons b { display: block; color: var(--light); font-weight: 600; margin-bottom: 0.15rem; }
+    @media (max-width: 860px) {
+      .hero-fig, .plots { grid-template-columns: 1fr; }
+      .strip { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="zone-deep">
+<div class="atmos" aria-hidden="true"></div>
+
+<nav>
+  <a href="../index.html" class="nav-name">Emily Barosin</a>
+  <a href="../index.html#research" class="nav-back">← Projects</a>
+</nav>
+
+<main>
+  <div class="container">
+    <header class="p-head">
+      <p class="depth-line"><b>400 m</b> projects · seagrass</p>
+      <h1>Sound in seagrass meadows</h1>
+      <p class="p-where">Stony Brook University, SoMAS · fieldwork summer 2022 · undergraduate research</p>
+      <p class="p-lede">My first field experiment: does a seagrass meadow's daily cycle of photosynthesis change how sound travels through it?</p>
+    </header>
+
+    <figure class="p-fig glass">
+      <div class="hero-fig">
+        <img src="../seagrass-bubbles.jpg" alt="Close-up of eelgrass blades covered in small oxygen bubbles" width="726" height="716" />
+        <svg viewBox="0 0 640 360" role="img" aria-label="Diagram of the experiment: in water 1 to 2 metres deep, a sound source sits at one end of an eelgrass meadow, with recorders at 1, 3 and 7 metres from it">
+          <defs>
+            <linearGradient id="sgW" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2b7c80"/><stop offset="1" stop-color="#14505f"/>
+            </linearGradient>
+          </defs>
+          <rect width="640" height="360" fill="#0a2530"/>
+          <rect y="70" width="640" height="220" fill="url(#sgW)"/>
+          <path d="M0 70 Q16 65 32 70 T64 70 T96 70 T128 70 T160 70 T192 70 T224 70 T256 70 T288 70 T320 70 T352 70 T384 70 T416 70 T448 70 T480 70 T512 70 T544 70 T576 70 T608 70 T640 70" fill="none" stroke="#7fd4d8" stroke-width="1.2"/>
+          <rect y="290" width="640" height="70" fill="#3a3326"/>
+          <path d="M0 290 L640 290" stroke="#5a5040" stroke-width="1.5"/>
+          <g fill="none" stroke="#6fae6a" stroke-width="2" stroke-linecap="round" opacity="0.9">
+            <path d="M80 290 q-6 -60 4 -120"/><path d="M96 290 q8 -50 -2 -110"/><path d="M118 290 q-4 -70 8 -130"/>
+            <path d="M150 290 q6 -60 -4 -115"/><path d="M176 290 q-8 -55 2 -125"/><path d="M204 290 q6 -70 -2 -128"/>
+            <path d="M232 290 q-6 -60 6 -118"/><path d="M262 290 q8 -60 -4 -126"/><path d="M290 290 q-4 -55 4 -112"/>
+            <path d="M320 290 q6 -66 -6 -124"/><path d="M350 290 q-8 -60 4 -120"/><path d="M380 290 q6 -64 -2 -130"/>
+            <path d="M410 290 q-6 -58 6 -116"/><path d="M440 290 q8 -60 -4 -126"/><path d="M470 290 q-4 -62 4 -120"/>
+            <path d="M500 290 q6 -58 -6 -118"/><path d="M530 290 q-8 -64 4 -128"/><path d="M560 290 q6 -60 -2 -114"/>
+            <path d="M590 290 q-6 -62 6 -124"/>
+          </g>
+          <g fill="#e9f3f1" opacity="0.8">
+            <circle cx="122" cy="200" r="1.8"/><circle cx="208" cy="180" r="1.6"/><circle cx="266" cy="214" r="2"/><circle cx="354" cy="190" r="1.6"/>
+            <circle cx="384" cy="170" r="1.8"/><circle cx="444" cy="206" r="1.6"/><circle cx="534" cy="186" r="2"/><circle cx="472" cy="160" r="1.4"/>
+          </g>
+          <!-- source -->
+          <g fill="none" stroke="#f0b429" stroke-width="1.3" opacity="0.85">
+            <path d="M58 236 q10 14 0 28"/><path d="M68 228 q18 22 0 44"/><path d="M78 220 q26 30 0 60"/>
+          </g>
+          <rect x="30" y="236" width="22" height="30" rx="5" fill="#f0b429"/>
+          <!-- recorders at 1, 3, 7 m: scale 70 px per metre from x=41 -->
+          <g fill="#e0562a" stroke="#061820" stroke-width="1">
+            <rect x="104" y="262" width="14" height="22" rx="4"/>
+            <rect x="244" y="262" width="14" height="22" rx="4"/>
+            <rect x="524" y="262" width="14" height="22" rx="4"/>
+          </g>
+          <g font-family="DM Mono, monospace" font-size="12" letter-spacing="0.8" fill="#e9f3f1">
+            <text x="20" y="40">SOURCE</text>
+            <text x="20" y="54" opacity="0.7">10 kHz PINGER · TONES 0.2–2 kHz</text>
+            <text x="102" y="314" fill="#e0562a">1 m</text>
+            <text x="242" y="314" fill="#e0562a">3 m</text>
+            <text x="522" y="314" fill="#e0562a">7 m</text>
+            <text x="450" y="40">RECORDERS</text>
+            <text x="574" y="128" opacity="0.7">1–2 m</text>
+            <text x="20" y="342" opacity="0.55">EELGRASS MEADOW · SHINNECOCK BAY, NY</text>
+          </g>
+          <path d="M600 74 L600 288" stroke="#e9f3f1" stroke-width="0.8" opacity="0.5"/>
+        </svg>
+      </div>
+      <figcaption><span class="mono">fig. 1 · the meadow and the setup</span>Eelgrass blades covered in oxygen bubbles (left), and the layout of the experiment (right, not to scale vertically).</figcaption>
+    </figure>
+
+    <div class="p-grid">
+      <article class="p-body">
+        <section>
+          <h2>Why seagrass</h2>
+          <p>Seagrass meadows are nurseries for fish and shellfish. As the grass photosynthesizes through the day, oxygen collects as small bubbles on the blades and dissolves into the water. Bubbles scatter and absorb sound, so a meadow should sound different in the afternoon than at dawn. Studies in the Mediterranean, Texas and the South China Sea had shown this. I wanted to know if it held in a shallow eelgrass meadow on Long Island.</p>
+        </section>
+        <section>
+          <h2>The experiment</h2>
+          <p>Over four days in August 2022 we set up in a meadow in Shinnecock Bay, 1–2 m deep and about 20 m long. A 10 kHz pinger ran for three days and nights, and on one day an underwater speaker played tones from 200 Hz to 2 kHz for eight hours. Recorders sat at 1, 3 and 7 m from the sources. Alongside the sound we measured dissolved oxygen, temperature, water depth, shoot density and canopy height. I then compared sound levels with oxygen and with the tide.</p>
+        </section>
+      </article>
+      <aside class="sheet glass">
+        <h3>Project sheet</h3>
+        <dl>
+          <dt>role</dt><dd>Undergraduate research assistant; experiment design, fieldwork, analysis, ASA talk</dd>
+          <dt>supervisor</dt><dd>Joe Warren, Stony Brook University</dd>
+          <dt>site</dt><dd>Shinnecock Bay, Long Island, NY</dd>
+          <dt>band</dt><dd>200 Hz – 10 kHz</dd>
+          <dt>methods</dt><dd>field experiment design · sound pressure level analysis · correlation &amp; regression · environmental sampling</dd>
+          <dt>funding</dt><dd>SELF Grant, Dartmouth Center for Professional Development · travel: ASA Down Under Funder, Irving Institute</dd>
+        </dl>
+      </aside>
+    </div>
+
+    <figure class="p-fig glass">
+      <div class="strip">
+        <img src="../seagrass-recorder.jpg" alt="A recorder in a yellow waterproof case, taped and zip-tied to a weight, on a red towel on the beach" />
+        <img src="../seagrass-speaker.jpg" alt="The underwater speaker sitting on the bottom in the eelgrass" />
+        <img src="../seagrass-pinger.jpg" alt="The 10 kHz pinger tied to a recorder in the eelgrass" />
+      </div>
+      <figcaption><span class="mono">fig. 2 · in the field</span>A recorder in its housing, the speaker on the bottom, and the pinger in the meadow.</figcaption>
+    </figure>
+
+    <section class="block">
+      <div class="prose">
+        <h2>What we saw</h2>
+        <p>Oxygen in the water more than doubled over the day, from about 5 to 13 mg/L. The 10 kHz pings were quieter in daylight than at night, and the gap grew with distance: no clear difference at 1 m, a significant one at 3 m, and a much larger one at 7 m. For the tones, most frequencies from 400 Hz up got quieter as oxygen rose. Oxygen explained the changes better than the tide did.</p>
+      </div>
+      <figure class="p-fig glass" style="margin-top:1.6rem">
+        <div class="plots">
+          <img src="../seagrass-oxygen.jpg" alt="Dissolved oxygen over the eight-hour experiment, rising from about 5 mg/L at 08:00 to about 13 mg/L at 15:00" width="1400" height="663" />
+          <img src="../seagrass-pings.jpg" alt="Box plots of 10 kHz ping level by day and night at 1, 3 and 7 metres: similar at 1 m, lower by day at 3 m, much lower by day at 7 m" width="1400" height="782" />
+        </div>
+        <figcaption><span class="mono">fig. 3 · oxygen and the 10 kHz pings</span>Left: dissolved oxygen through the day. Right: ping level at each recorder, day vs. night.</figcaption>
+      </figure>
+    </section>
+
+    <section class="block">
+      <div class="prose">
+        <h2>Looking back</h2>
+        <p>This was my first research project, done the summer after my sophomore year. The 10 kHz result was clear, but I'd design the experiment differently now:</p>
+      </div>
+      <ul class="lessons">
+        <li><b>The water was too shallow for the low tones.</b>In 1–2 m of water, sound below a cutoff frequency (set by the depth and the seabed) dies out quickly instead of propagating, so the lowest tones were never a fair test.</li>
+        <li><b>Short pulses instead of long tones.</b>At 7 m I saw interference patterns, likely from sound bouncing off the surface and bottom. Short pings with gaps between them, plus a matched filter, would separate the direct path from the reflections.</li>
+        <li><b>Measure what you mean.</b>I used sunlight as a stand-in for oxygen in the three-day pinger data, and only had eight hours of tones. Oxygen measured around the clock, repeated across seasons, would give a far cleaner answer.</li>
+      </ul>
+    </section>
+
+    <section class="p-outputs">
+      <h2>Papers, patents &amp; talks</h2>
+      <div class="cite"><span class="kind">talk</span><div><p class="ttl">Diurnal measurements of sound attenuation (100 Hz–10 kHz) in a shallow (1–2 m) seagrass (<em>Zostera marina</em>) meadow are impacted by photosynthetic activity and water column height</p><p class="meta"><b>Barosin</b> &amp; Warren · Acoustical Society of America, Sydney, Australia · Dec 2023</p></div></div>
+    </section>
+
+    <div class="pager" role="navigation" aria-label="More projects">
+      <a href="otec-float.html" class="glass"><span class="dir">← previous</span><p class="t">A directional acoustic profiling float</p></a>
+      <a href="tidal-turbine.html" class="glass next"><span class="dir">next →</span><p class="t">A vertical-axis tidal turbine</p></a>
+    </div>
+  </div>
+</main>
+
+<div class="depth-pill" aria-hidden="true">400 m</div>
+
+<footer>
+  <p>© 2026 Emily Barosin</p>
+</footer>
+</body>
+</html>

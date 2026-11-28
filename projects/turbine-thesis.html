@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hearing blade damage in underwater turbines · Emily Barosin</title>
+  <meta name="description" content="High Honors thesis: a model turbine, six blade conditions and one hydrophone. Random forests on gammatone cepstral coefficients identified the blade condition with 94% accuracy." />
+  <meta property="og:title" content="Hearing blade damage in underwater turbines · Emily Barosin" />
+  <meta property="og:description" content="High Honors thesis: a model turbine, six blade conditions and one hydrophone. Random forests on gammatone cepstral coefficients identified the blade condition with 94% accuracy." />
+  <meta property="og:image" content="https://embarosin.github.io/thesis-blades.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&family=DM+Mono:wght@300;400;500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="project.css" />
+  <style>
+    .prose { max-width: 68ch; }
+    .prose h2 {
+      font-family: 'DM Mono', monospace; font-size: 0.66rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 400;
+      color: var(--label); margin-bottom: 0.8rem; padding-left: 1.2rem; border-left: 2px solid var(--accent);
+    }
+    .prose p { font-size: 1.02rem; line-height: 1.85; color: var(--text-soft); margin-bottom: 1rem; }
+    .prose strong { color: var(--ink); font-weight: 600; }
+    .block { padding-bottom: 4.5rem; }
+
+    .strip { display: grid; grid-template-columns: minmax(0, 0.833fr) minmax(0, 1.76fr) minmax(0, 1.78fr); gap: 12px; }
+    .strip img { height: auto; }
+    .cases { display: grid; grid-template-columns: 0.833fr 1.76fr 1.78fr; text-align: center; gap: 0.2rem 1rem; padding: 0.7rem 0.3rem 0; font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ocean); }
+
+    .numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; margin: 1.6rem 0 1.6rem; }
+    .num { padding: 1.2rem 1.4rem; }
+    .num b { display: block; font-family: 'Fraunces', serif; font-size: 2.2rem; font-weight: 600; line-height: 1; color: var(--ocean); }
+    .num span { display: block; font-size: 0.86rem; line-height: 1.5; color: var(--text-soft); margin-top: 0.5rem; }
+
+    .demo { padding: 1.5rem 1.6rem 1.2rem; margin: 1.6rem 0 2rem; }
+    .demo-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 2rem; margin-bottom: 0.9rem; }
+    .demo-head h3 { font-family: 'Fraunces', serif; font-size: 1.35rem; font-weight: 600; }
+    .demo-head p { font-size: 0.9rem; line-height: 1.6; color: var(--text-soft); max-width: 54ch; margin-top: 0.3rem; }
+    .seg { display: inline-flex; border: 1px solid rgba(20, 80, 95, 0.35); border-radius: 999px; padding: 3px; gap: 2px; background: rgba(255,255,255,0.5); }
+    .seg button {
+      font-family: 'DM Mono', monospace; font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase;
+      border: 0; background: transparent; color: var(--ocean); padding: 0.4rem 0.85rem; border-radius: 999px; cursor: pointer;
+    }
+    .seg button[aria-pressed="true"] { background: var(--ink); color: var(--light); }
+    .demo svg { display: block; width: 100%; height: auto; }
+    .demo-note { font-size: 0.86rem; line-height: 1.6; color: var(--text-soft); margin-top: 0.6rem; min-height: 2.8em; }
+
+    .plots { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 0.75fr); gap: 12px; align-items: center; }
+    .plots img { background: #fff; }
+
+    .lessons { list-style: none; display: grid; gap: 1rem; max-width: 68ch; margin: 0.4rem 0 1.2rem; }
+    .lessons li { padding-left: 1.4rem; border-left: 1px solid var(--rule); font-size: 0.98rem; line-height: 1.75; color: var(--text-soft); }
+    .lessons b { display: block; color: var(--ink); font-weight: 600; margin-bottom: 0.15rem; }
+
+    @media (max-width: 860px) {
+      .strip, .plots { grid-template-columns: 1fr; }
+      .numbers { grid-template-columns: 1fr; }
+      .demo { padding: 1.2rem 1rem 1rem; }
+    }
+  </style>
+</head>
+<body class="zone-light">
+<div class="atmos" aria-hidden="true"></div>
+
+<nav>
+  <a href="../index.html" class="nav-name">Emily Barosin</a>
+  <a href="../index.html#research" class="nav-back">← Projects</a>
+</nav>
+
+<main>
+  <div class="container">
+    <header class="p-head">
+      <p class="depth-line"><b>80 m</b> projects · thesis</p>
+      <h1>Hearing blade damage in underwater turbines</h1>
+      <p class="p-where">High Honors thesis · Thayer School of Engineering, Dartmouth · 2024–2025</p>
+      <p class="p-lede">Can one hydrophone tell a healthy turbine from a damaged one? In a tank, it could: it named which of six blade conditions it was hearing 94% of the time.</p>
+    </header>
+
+    <figure class="p-fig glass">
+      <svg viewBox="0 0 900 430" role="img" aria-label="Diagram of the test tank: a pump in the 26-inch tank sends water through a pipe over the top and back down to an outlet 8 inches in front of the model turbine's blades. A hydrophone hangs beside the turbine housing.">
+        <defs>
+          <linearGradient id="tkW" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#cfeae7"/><stop offset="1" stop-color="#8cc6c4"/>
+          </linearGradient>
+          <marker id="tkA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="#e0562a"/>
+          </marker>
+          <marker id="tkD" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M0 1 L9 5 L0 9" fill="none" stroke="#14505f" stroke-width="1.5"/>
+          </marker>
+        </defs>
+        <rect width="900" height="430" fill="#f4fbfa"/>
+
+        <!-- tank: 26 in ≈ 740 px -->
+        <rect x="80" y="112" width="740" height="248" fill="url(#tkW)"/>
+        <path d="M80 112 Q98 107 116 112 T152 112 T188 112 T224 112 T260 112 T296 112 T332 112 T368 112 T404 112 T440 112 T476 112 T512 112 T548 112 T584 112 T620 112 T656 112 T692 112 T728 112 T764 112 T800 112 T820 112" fill="none" stroke="#14505f" stroke-width="1.2"/>
+        <path d="M80 80 L80 360 L820 360 L820 80" fill="none" stroke="#10232c" stroke-width="2.5" stroke-linejoin="round"/>
+
+        <!-- recirculating pipe -->
+        <g fill="none" stroke="#10232c" stroke-width="2" stroke-linejoin="round">
+          <path d="M132 282 L132 64 Q132 44 152 44 L764 44 Q784 44 784 64 L784 250 Q784 262 772 262 L742 262"/>
+          <path d="M150 282 L150 72 Q150 62 160 62 L756 62 Q766 62 766 72 L766 244 L742 244"/>
+          <path d="M742 236 L742 270"/>
+        </g>
+        <g fill="none" stroke="#e0562a" stroke-width="1.6" marker-end="url(#tkA)">
+          <path d="M141 230 L141 150"/>
+          <path d="M420 53 L520 53"/>
+          <path d="M775 140 L775 210"/>
+        </g>
+        <!-- pump -->
+        <rect x="104" y="282" width="74" height="78" rx="10" fill="#14505f"/>
+        <rect x="116" y="296" width="50" height="8" rx="3" fill="#2b8a8f"/>
+        <rect x="116" y="312" width="50" height="8" rx="3" fill="#2b8a8f"/>
+
+        <!-- jet from outlet toward blades -->
+        <g fill="none" stroke="#e0562a" stroke-width="1.4" stroke-dasharray="6 6" opacity="0.85" marker-end="url(#tkA)">
+          <path d="M736 246 L540 246"/>
+          <path d="M736 260 L540 262"/>
+          <path d="M736 232 L540 228"/>
+        </g>
+
+        <!-- turbine: nacelle, stand, hub, blades -->
+        <rect x="300" y="236" width="198" height="32" rx="14" fill="#f4fbfa" stroke="#10232c" stroke-width="2"/>
+        <rect x="292" y="238" width="22" height="28" rx="5" fill="#e9f3f1" stroke="#10232c" stroke-width="2"/>
+        <path d="M360 268 L452 268 L470 360 L342 360 Z" fill="#34505b"/>
+        <path d="M352 352 L462 352" stroke="#e0562a" stroke-width="5"/>
+        <path d="M498 244 L510 244 L510 260 L498 260 Z" fill="#10232c"/>
+        <path d="M510 242 Q530 252 510 262 Z" fill="#f0b429" stroke="#10232c" stroke-width="1.2"/>
+        <g fill="#e9f3f1" stroke="#10232c" stroke-width="1.6">
+          <path d="M504 252 Q514 210 508 160 Q500 162 498 200 Z"/>
+          <path d="M504 252 Q494 296 508 344 Q516 340 512 300 Z"/>
+        </g>
+
+        <!-- hydrophone on a rod from the top pipe -->
+        <path d="M296 62 L296 206" stroke="#10232c" stroke-width="3"/>
+        <rect x="286" y="206" width="20" height="24" rx="6" fill="#10232c"/>
+        <rect x="288" y="222" width="16" height="7" fill="#9fb8bd"/>
+        <g fill="none" stroke="#14505f" stroke-width="1.2" opacity="0.7">
+          <path d="M330 218 q-10 8 0 16"/><path d="M342 212 q-16 14 0 28"/>
+        </g>
+
+        <!-- dimensions -->
+        <g stroke="#14505f" stroke-width="1.2" fill="none" marker-start="url(#tkD)" marker-end="url(#tkD)">
+          <path d="M84 392 L816 392"/>
+          <path d="M516 196 L738 196"/>
+        </g>
+        <g font-family="DM Mono, monospace" font-size="12" letter-spacing="0.8" fill="#10232c">
+          <rect x="420" y="382" width="60" height="20" fill="#f4fbfa"/>
+          <text x="450" y="397" text-anchor="middle" fill="#14505f">26 in</text>
+          <rect x="600" y="186" width="54" height="20" fill="#cfeae7"/>
+          <text x="627" y="201" text-anchor="middle" fill="#14505f">8 in</text>
+          <text x="450" y="30" text-anchor="middle">RECIRCULATING FLOW</text>
+          <text x="194" y="330">PUMP</text>
+          <text x="190" y="180">HYDROPHONE</text>
+          <path d="M268 176 L286 210" stroke="#10232c" stroke-width="1"/>
+          <text x="560" y="330">MODEL TURBINE</text>
+          <path d="M556 326 L516 300" stroke="#10232c" stroke-width="1"/>
+          <text x="690" y="300">OUTLET</text>
+        </g>
+      </svg>
+      <figcaption><span class="mono">fig. 1 · the test tank</span>A pump recirculates water through a pipe over the tank and out of an outlet aimed at the turbine's blades, 8 in away. The hydrophone hangs beside the turbine housing.</figcaption>
+    </figure>
+
+    <div class="p-grid">
+      <article class="p-body">
+        <section>
+          <h2>The problem</h2>
+          <p>Operations and maintenance are a big part of what makes tidal turbines expensive, and the most reliable way to check a turbine underwater is still to look at it. The sensors used for monitoring each have a catch: optical and image systems are costly, accelerometers depend on exactly where they're mounted, and electrical signals shift with the tidal flow. A hydrophone is cheap, sits off the machine, and can be added to a turbine that's already in the water.</p>
+          <p>The thesis set out to show whether that could work: can passive acoustics detect a blade fault, and tell what kind of fault it is?</p>
+        </section>
+        <section>
+          <h2>The experiment</h2>
+          <p>I built a small, waterproof turbine with swappable blades to fit a tank in Dartmouth's fluids lab. I made six blade sets: healthy, two with blade loss (one clipped, one blade missing), and three with increasing amounts of added mass to stand in for biofouling. Each set ran for 10 minutes while the hydrophone recorded. After a practice campaign revealed a rusted bearing, I replaced it and recorded every case again.</p>
+        </section>
+      </article>
+      <aside class="sheet glass">
+        <h3>Project sheet</h3>
+        <dl>
+          <dt>thesis</dt><dd>A structural health monitoring system for underwater turbines using passive acoustic monitoring techniques</dd>
+          <dt>honors</dt><dd>High Honors</dd>
+          <dt>advisor</dt><dd>Benoit Cushman-Roisin</dd>
+          <dt>funding</dt><dd>Mazilu Engineering Research Fellowship, $10,000</dd>
+          <dt>methods</dt><dd>experiment design · fabrication · spectral analysis · cepstral features (MFCC, GFCC, LFCC) · random forests</dd>
+          <dt>tools</dt><dd>Python · CAD</dd>
+        </dl>
+      </aside>
+    </div>
+
+    <figure class="p-fig glass">
+      <div class="strip">
+        <img src="../thesis-turbine.jpg" alt="The model turbine on its stand: a white waterproof housing with a three-blade propeller and yellow nose cone" />
+        <img src="../thesis-blades.jpg" alt="Six three-blade propellers: healthy, clipped, missing a blade, and three with increasing amounts of added material" />
+        <img src="../thesis-tank.jpg" alt="The turbine running underwater in the tank, with the hydrophone hanging beside the housing" />
+      </div>
+      <div class="cases" aria-hidden="true">
+        <span></span><span>top: healthy · clipped · missing blade</span><span></span>
+        <span></span><span>bottom: light · medium · heavy biofouling</span><span></span>
+      </div>
+      <figcaption><span class="mono">fig. 2 · turbine, blades, tank</span>The model turbine, the six blade conditions, and the turbine running with the hydrophone beside it.</figcaption>
+    </figure>
+
+    <section class="block">
+      <div class="prose">
+        <h2>Hard to see, easier to learn</h2>
+        <p>By eye, the recordings barely differ. The spectra of all six cases sit almost on top of each other, and the strongest sound in the tank was the pump motor, not the turbine. So instead of looking for one telltale frequency, I described each recording with features and let a classifier find the differences.</p>
+      </div>
+      <figure class="p-fig glass" style="margin-top:1.6rem">
+        <img src="../thesis-psd.jpg" alt="Power spectral density of all six blade cases and ambient noise from 100 Hz to 1 kHz; the curves nearly overlap" width="1600" height="550" style="background:#fff" />
+        <figcaption><span class="mono">fig. 3 · spectra of every case</span>Six blade conditions and the empty tank, 100 Hz to 1 kHz. The differences are a few dB at a handful of frequencies.</figcaption>
+      </figure>
+    </section>
+
+    <section class="block">
+      <div class="prose">
+        <h2>Three ways to describe a sound</h2>
+        <p>Cepstral coefficients summarize the shape of a spectrum in a few numbers. They're computed by passing the spectrum through a bank of filters, taking the log, and compressing it with a cosine transform. The filter bank decides what the features pay attention to, and I compared three:</p>
+      </div>
+
+      <figure class="demo glass" aria-label="Interactive comparison of three filter banks">
+        <div class="demo-head">
+          <div>
+            <h3>The filter bank</h3>
+            <p>Each curve is one filter. Where they're packed close together, the features resolve frequency finely.</p>
+          </div>
+          <div class="seg" role="group" aria-label="Filter bank">
+            <button type="button" data-k="linear" aria-pressed="false">linear</button>
+            <button type="button" data-k="mel" aria-pressed="false">mel</button>
+            <button type="button" data-k="gamma" aria-pressed="true">gammatone</button>
+          </div>
+        </div>
+        <svg viewBox="0 0 900 220" id="fb" aria-hidden="true">
+          <rect width="900" height="220" rx="8" fill="#061820"/>
+          <g id="fbCurves" fill="none" stroke-width="1.6"></g>
+          <line x1="40" y1="186" x2="870" y2="186" stroke="#e9f3f1" stroke-width="0.8" opacity="0.4"/>
+          <g font-family="DM Mono, monospace" font-size="10" fill="#e9f3f1" opacity="0.55" text-anchor="middle" id="fbAxis"></g>
+        </svg>
+        <p class="demo-note" id="fbNote"></p>
+      </figure>
+
+      <div class="prose">
+        <p>For each feature set, I split the audio into 25 ms frames, computed the coefficients, and averaged them over 5 s windows. Random forest classifiers (100 trees, 80/20 train/test split) then ran two kinds of test: <strong>detection</strong>, healthy against each fault, and <strong>diagnosis</strong>, all six cases at once. Across three feature types and nine band-pass ranges, that made 162 models.</p>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="prose">
+        <h2>Results</h2>
+        <p>The best models used gammatone features with a 50–1100 Hz band-pass filter.</p>
+      </div>
+      <div class="numbers">
+        <div class="num glass"><b>94%</b><span>accuracy naming which of the six blade conditions was running</span></div>
+        <div class="num glass"><b>91–100%</b><span>accuracy detecting each fault against a healthy turbine</span></div>
+        <div class="num glass"><b>~89% vs ~72%</b><span>median diagnostic accuracy, gammatone vs. mel and linear features</span></div>
+      </div>
+      <figure class="p-fig glass">
+        <div class="plots">
+          <div class="prose" style="padding:0.4rem 0.6rem">
+            <p>Gammatone features won clearly. In the diagnostic tests they beat mel and linear features in every band-pass setting, and in the detection tests they were never the worst performer.</p>
+            <p>Detection accuracy ranged from 90.9% for the clipped blade to 100% for light biofouling.</p>
+            <p>The gammatone filter bank is a model of how the cochlea splits up sound. That result is the main reason I'm interested in <a href="../index.html#directions">perception-informed machine listening</a>.</p>
+          </div>
+          <img src="../thesis-features.jpg" alt="Box plot of diagnostic accuracy by feature type: GFCC around 0.85 to 0.94, LFCC around 0.70 to 0.73, MFCC around 0.70 to 0.77" width="1012" height="968" />
+        </div>
+        <figcaption><span class="mono">fig. 4 · diagnostic accuracy by feature type</span>Accuracy of the six-way diagnostic test across band-pass settings, for gammatone (GFCC), linear (LFCC) and mel (MFCC) features.</figcaption>
+      </figure>
+    </section>
+
+    <section class="block">
+      <div class="prose">
+        <h2>What it does and doesn't show</h2>
+        <p>It shows that a hydrophone can carry enough information to detect and diagnose blade faults. It doesn't show that this would work on a real turbine yet:</p>
+      </div>
+      <ul class="lessons">
+        <li><b>The pump was the loudest thing in the tank.</b>In a small tank, the classifier was probably learning how the spinning blades changed the sound field around them, not a signature of the turbine itself.</li>
+        <li><b>Steady state, constant flow.</b>The turbine ran at steady state in constant flow. Real turbines start, stop and run through a range of tidal speeds.</li>
+        <li><b>Labels don't exist in the field.</b>A supervised model needs recordings of known faults, which a deployed turbine won't provide.</li>
+      </ul>
+      <div class="prose">
+        <p>The next steps follow from those: transient conditions, an unsupervised approach, more than one hydrophone, and testing in a larger tank or real flow. In the meantime, the method could be used during turbine development, to record what known faults sound like before a design goes in the water.</p>
+      </div>
+    </section>
+
+    <section class="p-outputs">
+      <h2>Papers, patents &amp; talks</h2>
+      <div class="cite"><span class="kind">thesis</span><div><p class="ttl">A structural health monitoring system for underwater turbines using passive acoustic monitoring techniques</p><p class="meta"><b>Barosin, E.</b> High Honors thesis, Thayer School of Engineering, Dartmouth College, 2025. Advisor: Benoit Cushman-Roisin.</p></div></div>
+      <div class="cite"><span class="kind">news</span><div><p class="ttl">Student awarded 2024–25 Mazilu Engineering Research Fellowship</p><p class="meta">Thayer School of Engineering, Dartmouth</p><a href="https://engineering.dartmouth.edu/news/student-awarded-2024-25-mazilu-engineering-research-fellowship" target="_blank" rel="noopener">engineering.dartmouth.edu ↗</a></div></div>
+    </section>
+
+    <div class="pager" role="navigation" aria-label="More projects">
+      <a href="directional-filtering.html" class="glass"><span class="dir">← previous</span><p class="t">Directional filtering for acoustic vector sensors</p></a>
+      <a href="iuu-monitor.html" class="glass next"><span class="dir">next →</span><p class="t">Listening for illegal fishing in marine protected areas</p></a>
+    </div>
+  </div>
+</main>
+
+<div class="depth-pill" aria-hidden="true">80 m</div>
+
+<footer>
+  <p>© 2026 Emily Barosin</p>
+</footer>
+
+<script>
+(function () {
+  var X0 = 40, X1 = 870, Y0 = 186, H = 150, FMAX = 8000, N = 14;
+  var g = document.getElementById('fbCurves'), axis = document.getElementById('fbAxis'), note = document.getElementById('fbNote');
+  var NOTES = {
+    linear: 'Linear: evenly spaced, equally wide filters. Every part of the spectrum gets the same attention.',
+    mel: 'Mel: spaced on a scale of perceived pitch. Narrow filters at low frequencies, wide ones at high frequencies. The standard choice in speech and audio.',
+    gamma: 'Gammatone: shaped and spaced like the filters of the cochlea, with smooth, overlapping responses. These features performed best.'
+  };
+  for (var k = 0; k <= 8; k += 2) {
+    var t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    t.setAttribute('x', X0 + (k * 1000 / FMAX) * (X1 - X0)); t.setAttribute('y', 206);
+    t.textContent = k === 0 ? '0' : k + ' kHz'; axis.appendChild(t);
+  }
+  function xf(f) { return X0 + (f / FMAX) * (X1 - X0); }
+  function mel(f) { return 2595 * Math.log10(1 + f / 700); }
+  function imel(m) { return 700 * (Math.pow(10, m / 2595) - 1); }
+  function erbRate(f) { return 21.4 * Math.log10(1 + 0.00437 * f); }
+  function ierbRate(e) { return (Math.pow(10, e / 21.4) - 1) / 0.00437; }
+  function tri(lo, c, hi) { return 'M' + xf(lo) + ' ' + Y0 + ' L' + xf(c) + ' ' + (Y0 - H) + ' L' + xf(hi) + ' ' + Y0; }
+  function color(i) { return 'hsl(' + (190 - i * 10) + ',60%,' + (55 + i) + '%)'; }
+  function draw(kind) {
+    g.innerHTML = '';
+    var paths = [], i, pts;
+    if (kind === 'linear' || kind === 'mel') {
+      pts = [];
+      for (i = 0; i < N + 2; i++) pts.push(kind === 'linear' ? i * FMAX / (N + 1) : imel(i * mel(FMAX) / (N + 1)));
+      for (i = 1; i <= N; i++) paths.push(tri(pts[i - 1], pts[i], pts[i + 1]));
+    } else {
+      var e0 = erbRate(80), e1 = erbRate(7200);
+      for (i = 0; i < N; i++) {
+        var fc = ierbRate(e0 + (e1 - e0) * i / (N - 1)), b = 1.019 * 24.7 * (4.37 * fc / 1000 + 1) * 1.6, d = '';
+        for (var s = 0; s <= 240; s++) {
+          var f = s / 240 * FMAX, mag = Math.pow(1 + Math.pow((f - fc) / b, 2), -2);
+          d += (s ? ' L' : 'M') + xf(f).toFixed(1) + ' ' + (Y0 - H * mag).toFixed(1);
+        }
+        paths.push(d);
+      }
+    }
+    paths.forEach(function (d, j) {
+      var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', d); p.setAttribute('stroke', color(j)); g.appendChild(p);
+    });
+    note.textContent = NOTES[kind];
+  }
+  var buttons = document.querySelectorAll('.seg button');
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      buttons.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      draw(b.dataset.k);
+    });
+  });
+  draw('gamma');
+})();
+</script>
+</body>
+</html>
