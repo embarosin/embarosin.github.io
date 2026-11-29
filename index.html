@@ -393,8 +393,6 @@
     .scope-note.on { opacity: 1; transform: none; }
     .scope-note.song { color: var(--gold); border: 1px solid rgba(240, 180, 41, 0.5); }
     .scope-note.ship { color: var(--cyan); border: 1px solid rgba(127, 212, 216, 0.5); }
-    .thermo-caption { margin-top: 1.2rem; font-family: 'Fraunces', serif; font-style: italic; font-size: 1.2rem; color: var(--gold); opacity: 0; transition: opacity 0.6s ease; }
-    .thermo-caption.on { opacity: 1; }
 
     /* cards (also used by the listening section) */
     .w-card { display: block; padding: 10px 10px 1.4rem; color: inherit; text-decoration: none; transition: transform 0.3s ease, border-color 0.3s ease; }
@@ -463,7 +461,15 @@
     .glow.g3 { width: 260px; height: 260px; background: #22c55e; bottom: 6%; left: 30%; animation-delay: -6s; opacity: 0.14; }
     .glow.g4 { width: 200px; height: 200px; background: #60a5fa; top: 12%; right: 30%; animation-delay: -2s; opacity: 0.16; }
     @keyframes pulse { to { transform: scale(1.18) translate(20px, -16px); opacity: 0.3; } }
-    .listen-grid { max-width: 68ch; }
+    .listen-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 3.5rem; align-items: start; }
+    .listen-card { display: block; padding: 10px 10px 1.2rem; color: inherit; text-decoration: none; transition: transform 0.3s ease, border-color 0.3s ease; }
+    .listen-card:hover { transform: translateY(-4px); border-color: rgba(240, 180, 41, 0.5); }
+    .listen-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; border-radius: 8px; overflow: hidden; }
+    .listen-tiles img { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+    .listen-card .pc-meta { margin-top: 1rem; padding: 0 0.4rem; color: var(--cyan); }
+    .listen-card h3 { font-family: 'Fraunces', serif; font-size: 1.3rem; font-weight: 600; line-height: 1.25; margin: 0.3rem 0 0.45rem; padding: 0 0.4rem; }
+    .listen-card p.lc-text { font-size: 0.9rem; line-height: 1.6; color: var(--light-soft); padding: 0 0.4rem; }
+    .listen-card .lc-go { display: inline-block; margin: 0.8rem 0.4rem 0; font-family: 'DM Mono', monospace; font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
     .listen-text p { font-size: 1.04rem; line-height: 1.85; color: var(--light-soft); margin-bottom: 1.2rem; }
     .listen-text strong { color: var(--light); font-weight: 600; }
 
@@ -875,7 +881,7 @@
       <div class="thermo-head" id="thermoHead">
         <p class="depth-line"><b>200 m</b> thermocline</p>
         <h2>Same signal, two views</h2>
-        <p>Top: pressure over time, which is what a hydrophone records. Bottom: the spectrogram, which spreads that energy across frequency. Most of my work happens in the second picture.</p>
+        <p>Top: pressure over time, which is what a hydrophone records. Bottom: the spectrogram of the same recording, which spreads that energy across frequency.</p>
       </div>
       <div class="scope">
         <span class="scope-axis y1">pressure</span>
@@ -886,7 +892,6 @@
         <span class="scope-note song" id="noteSong">whale song · sweeps + harmonics</span>
         <span class="scope-note ship" id="noteShip">ship · steady low tonals</span>
       </div>
-      <p class="thermo-caption" id="thermoCaption">Telling those two apart, and measuring one without the other, is most of the job.</p>
     </div>
   </div>
 </section>
@@ -1031,10 +1036,24 @@
     </div>
     <div class="listen-grid">
       <div class="listen-text reveal">
-        <p>I have <strong>audio-visual synesthesia</strong>. Instruments come with colors attached, and a piece of music has a shape I can see. It's a big part of why I pay attention to timbre.</p>
-        <p>I've also sung since 2011, as a <strong>classically trained mezzo-soprano</strong> in choirs and theater. Singing in an ensemble teaches you to hear blend, balance, and the moment one voice stops sitting inside the others.</p>
-        <p>Both keep me interested in the listener's side of acoustics: how a measurement relates to what a person actually hears.</p>
+        <p>I have <strong>audio-visual synesthesia</strong>: each instrument has a color for me, set by its timbre, the quality of the sound it makes. Experiencing sound this way is why I fell in love with music, and later with sound as something to study. Acoustics lets me ask how and why sound behaves the way it does, and what it can tell us about the world.</p>
+        <p>Hearing is my favorite way of sensing the world, so it made sense to study sound as a way of sensing in other settings too.</p>
+        <p>I've also sung since 2011, as a <strong>classically trained mezzo-soprano</strong> in choirs and theater, which has let me practice using sound as a sensing modality in a more rigorous way.</p>
       </div>
+      <a class="listen-card glass reveal" href="projects/jazz-synesthesia.html">
+        <div class="listen-tiles">
+          <img src="jazz/1923-wildcat-blues.jpg" alt="" loading="lazy" />
+          <img src="jazz/1928-west-end-blues.jpg" alt="" loading="lazy" />
+          <img src="jazz/1949-tempus-fugue-it.jpg" alt="" loading="lazy" />
+          <img src="jazz/1963-my-favorite-things.jpg" alt="" loading="lazy" />
+          <img src="jazz/1981-webern.jpg" alt="" loading="lazy" />
+          <img src="jazz/2023-taylor-ross-final-note.jpg" alt="" loading="lazy" />
+        </div>
+        <p class="pc-meta">Jazz history class · 2023</p>
+        <h3>A century of jazz, drawn</h3>
+        <p class="lc-text">Recordings from 1923 to 2023, drawn the way they look to me and put in release order.</p>
+        <span class="lc-go">See the drawings and video →</span>
+      </a>
     </div>
   </div>
 </section>
@@ -1261,7 +1280,6 @@
   var specCanvas = document.getElementById('specCanvas');
   var noteSong = document.getElementById('noteSong');
   var noteShip = document.getElementById('noteShip');
-  var thermoCaption = document.getElementById('thermoCaption');
   /* label positions as fractions of the spectrogram: [x (time), y (from top)] */
   var NOTES = (D && D.notes) || { song: [0.33, 0.08], ship: [0.56, 0.66] };
   if (D) {
@@ -1307,7 +1325,6 @@
     }
     noteSong.classList.toggle('on', p > NOTES.song[0] + 0.03);
     noteShip.classList.toggle('on', p > NOTES.ship[0] + 0.03);
-    thermoCaption.classList.toggle('on', p > 0.92);
   }
   function placeNotes() {
     var scope = specCanvas.parentElement;

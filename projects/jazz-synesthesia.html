@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A century of jazz, drawn · Emily Barosin</title>
+  <meta name="description" content="I have audio-visual synesthesia. For a jazz history class I drew recordings from 1923 to 2023 as they look to me, then put them in release order." />
+  <meta property="og:title" content="A century of jazz, drawn · Emily Barosin" />
+  <meta property="og:description" content="I have audio-visual synesthesia. For a jazz history class I drew recordings from 1923 to 2023 as they look to me, then put them in release order." />
+  <meta property="og:image" content="../jazz/1923-wildcat-blues.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&family=DM+Mono:wght@300;400;500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="project.css" />
+  <style>
+    .p-fig video { display: block; width: 100%; height: auto; border-radius: 8px; background: #000; }
+    .prose { max-width: 68ch; }
+    .prose h2, .tl-head h2 {
+      font-family: 'DM Mono', monospace; font-size: 0.66rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 400;
+      color: var(--label); margin-bottom: 0.8rem; padding-left: 1.2rem; border-left: 2px solid var(--accent);
+    }
+    .prose p { font-size: 1.02rem; line-height: 1.85; color: var(--text-soft); margin-bottom: 1rem; }
+    .prose em { font-style: italic; color: var(--light); }
+    .block { padding-bottom: 4.5rem; }
+
+    /* timeline: one row per decade, a rule down the left like a depth axis */
+    .timeline { border-left: 1px solid var(--rule); margin-top: 1.6rem; }
+    .decade { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 1.2rem; padding: 0 0 2.2rem; }
+    .decade h3 {
+      position: relative; font-family: 'DM Mono', monospace; font-weight: 500; font-size: 0.78rem; letter-spacing: 0.1em;
+      color: var(--accent); padding: 0.1rem 0 0 1.2rem;
+    }
+    .decade h3::before { content: ''; position: absolute; left: -4px; top: 0.42rem; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    .decade ol { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1.1rem; }
+    .decade li { display: flex; flex-direction: column; gap: 0.15rem; }
+    .decade img { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 6px; margin-bottom: 0.45rem; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35); }
+    .yr { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.12em; color: var(--label); }
+    .ttl { font-family: 'Fraunces', serif; font-size: 0.98rem; line-height: 1.3; color: var(--light); }
+    .by { font-size: 0.8rem; line-height: 1.4; color: var(--text-soft); }
+
+    .four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .four figure { margin: 0; }
+    .four img { display: block; width: 100%; height: auto; border-radius: 8px; }
+    .four figcaption { font-size: 0.8rem; line-height: 1.4; color: var(--text-soft); padding: 0.5rem 0.2rem 0; }
+    .four figcaption b { display: block; font-family: 'DM Mono', monospace; font-weight: 400; font-size: 0.6rem; letter-spacing: 0.12em; color: var(--label); }
+
+    @media (max-width: 860px) {
+      .decade { grid-template-columns: 1fr; gap: 0.9rem; }
+      .decade ol { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-left: 1.2rem; }
+      .four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body class="zone-deep">
+<div class="atmos" aria-hidden="true"></div>
+
+<nav>
+  <a href="../index.html" class="nav-name">Emily Barosin</a>
+  <a href="../index.html#listening" class="nav-back">← Listening</a>
+</nav>
+
+<main>
+  <div class="container">
+    <header class="p-head">
+      <p class="depth-line"><b>3000 m</b> listening · jazz, drawn</p>
+      <h1>A century of jazz, drawn</h1>
+      <p class="p-where">Jazz history class · 2023 · drawings and video</p>
+      <p class="p-lede">I have audio-visual synesthesia, so recordings have colors and shapes for me. For a jazz history class I drew recordings from 1923 to 2023 the way they look to me, then put them in release order.</p>
+    </header>
+
+    <figure class="p-fig glass">
+      <video controls playsinline muted preload="metadata" poster="../jazz/poster.jpg" width="1280" height="720">
+        <source src="../jazz/jazz-century.mp4" type="video/mp4" />
+        Your browser can't play this video. <a href="../jazz/jazz-century.mp4">Download it (MP4, 25 MB)</a>.
+      </video>
+      <figcaption><span class="mono">fig. 1 · the video · 80 s, no sound</span>The drawings in release order. At the end it pulls back to a mosaic of my eyes, built from the drawings.</figcaption>
+    </figure>
+
+    <section class="block">
+      <div class="prose">
+        <h2>The project</h2>
+        <p>Each square is one recording, drawn on the same dark background. I labeled each one with the title, the artist and the year, about seventy in all, then put the dated ones in order and cut them together into a video. The timeline below lays them out by decade.</p>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="tl-head"><h2>1923 → 2023</h2></div>
+      <div class="timeline">
+      <div class="decade">
+        <h3>1920s</h3>
+        <ol>
+          <li><img src="../jazz/1923-wildcat-blues.jpg" alt="Drawing of Wildcat Blues, Sidney Bechet (1923)" width="480" height="480" loading="lazy" /><span class="yr">1923</span><span class="ttl">Wildcat Blues</span><span class="by">Sidney Bechet</span></li>
+          <li><img src="../jazz/1925-reckless-blues.jpg" alt="Drawing of Reckless Blues, Bessie Smith (1925)" width="480" height="480" loading="lazy" /><span class="yr">1925</span><span class="ttl">Reckless Blues</span><span class="by">Bessie Smith</span></li>
+          <li><img src="../jazz/1928-west-end-blues.jpg" alt="Drawing of West End Blues, Louis Armstrong (1928)" width="480" height="480" loading="lazy" /><span class="yr">1928</span><span class="ttl">West End Blues</span><span class="by">Louis Armstrong</span></li>
+        </ol>
+      </div>
+      <div class="decade">
+        <h3>1930s</h3>
+        <ol>
+          <li><img src="../jazz/1938-marys-idea.jpg" alt="Drawing of Mary's Idea, Andy Kirk's Clouds of Joy ft. Mary Lou Williams (1938)" width="480" height="480" loading="lazy" /><span class="yr">1938</span><span class="ttl">Mary's Idea</span><span class="by">Andy Kirk's Clouds of Joy ft. Mary Lou Williams</span></li>
+          <li><img src="../jazz/1939-over-the-rainbow.jpg" alt="Drawing of Over the Rainbow, Art Tatum (1939)" width="480" height="480" loading="lazy" /><span class="yr">1939</span><span class="ttl">Over the Rainbow</span><span class="by">Art Tatum</span></li>
+        </ol>
+      </div>
+      <div class="decade">
+        <h3>1940s</h3>
+        <ol>
+          <li><img src="../jazz/1940-conga-brava.jpg" alt="Drawing of Conga Brava, Duke Ellington (1940)" width="480" height="480" loading="lazy" /><span class="yr">1940</span><span class="ttl">Conga Brava</span><span class="by">Duke Ellington</span></li>
+          <li><img src="../jazz/1941-swing-to-bop.jpg" alt="Drawing of Swing to Bop, Charlie Christian (1941)" width="480" height="480" loading="lazy" /><span class="yr">1941</span><span class="ttl">Swing to Bop</span><span class="by">Charlie Christian</span></li>
+          <li><img src="../jazz/1949-bucabu.jpg" alt="Drawing of Bucabu, Machito and His Orchestra ft. Flip Phillips (1949)" width="480" height="480" loading="lazy" /><span class="yr">1949</span><span class="ttl">Bucabu</span><span class="by">Machito and His Orchestra ft. Flip Phillips</span></li>
+          <li><img src="../jazz/1949-tempus-fugue-it.jpg" alt="Drawing of Tempus Fugue-It, Bud Powell (1949)" width="480" height="480" loading="lazy" /><span class="yr">1949</span><span class="ttl">Tempus Fugue-It</span><span class="by">Bud Powell</span></li>
+        </ol>
+      </div>
+      <div class="decade">
+        <h3>1950s</h3>
+        <ol>
+          <li><img src="../jazz/1955-is-you-is.jpg" alt="Drawing of Is You Is or Is You Ain't My Baby, Erroll Garner (1955)" width="480" height="480" loading="lazy" /><span class="yr">1955</span><span class="ttl">Is You Is or Is You Ain't My Baby</span><span class="by">Erroll Garner</span></li>
+          <li><img src="../jazz/1956-body-and-soul.jpg" alt="Drawing of Body and Soul, Coleman Hawkins (1956)" width="480" height="480" loading="lazy" /><span class="yr">1956</span><span class="ttl">Body and Soul</span><span class="by">Coleman Hawkins</span></li>
+          <li><img src="../jazz/1958-blue-skies.jpg" alt="Drawing of Blue Skies, Ella Fitzgerald (1958)" width="480" height="480" loading="lazy" /><span class="yr">1958</span><span class="ttl">Blue Skies</span><span class="by">Ella Fitzgerald</span></li>
+          <li><img src="../jazz/1959-lonely-woman.jpg" alt="Drawing of Lonely Woman, Ornette Coleman (1959)" width="480" height="480" loading="lazy" /><span class="yr">1959</span><span class="ttl">Lonely Woman</span><span class="by">Ornette Coleman</span></li>
+        </ol>
+      </div>
+      <div class="decade">
+        <h3>1960s</h3>
+        <ol>
+          <li><img src="../jazz/1961-my-favorite-things.jpg" alt="Drawing of My Favorite Things, John Coltrane (1961)" width="480" height="480" loading="lazy" /><span class="yr">1961</span><span class="ttl">My Favorite Things</span><span class="by">John Coltrane</span></li>
+          <li><img src="../jazz/1963-my-favorite-things.jpg" alt="Drawing of My Favorite Things, John Coltrane (1963)" width="480" height="480" loading="lazy" /><span class="yr">1963</span><span class="ttl">My Favorite Things</span><span class="by">John Coltrane</span></li>
+          <li><img src="../jazz/1963-what-is-this-thing.jpg" alt="Drawing of What Is This Thing Called Love, Sarah Vaughan (1963)" width="480" height="480" loading="lazy" /><span class="yr">1963</span><span class="ttl">What Is This Thing Called Love</span><span class="by">Sarah Vaughan</span></li>
+          <li><img src="../jazz/1964-song-for-my-father.jpg" alt="Drawing of Song for My Father, Horace Silver (1964)" width="480" height="480" loading="lazy" /><span class="yr">1964</span><span class="ttl">Song for My Father</span><span class="by">Horace Silver</span></li>
+          <li><img src="../jazz/1964-acknowledgement.jpg" alt="Drawing of Acknowledgement, John Coltrane (1964)" width="480" height="480" loading="lazy" /><span class="yr">1964</span><span class="ttl">Acknowledgement</span><span class="by">John Coltrane</span></li>
+          <li><img src="../jazz/1965-my-favorite-things.jpg" alt="Drawing of My Favorite Things, The Sound of Music (1965)" width="480" height="480" loading="lazy" /><span class="yr">1965</span><span class="ttl">My Favorite Things</span><span class="by">The Sound of Music</span></li>
+          <li><img src="../jazz/1967-blood-count.jpg" alt="Drawing of Blood Count, Duke Ellington (1967)" width="480" height="480" loading="lazy" /><span class="yr">1967</span><span class="ttl">Blood Count</span><span class="by">Duke Ellington</span></li>
+          <li><img src="../jazz/1968-like-it-is.jpg" alt="Drawing of Like It Is, Yusef Lateef (1968)" width="480" height="480" loading="lazy" /><span class="yr">1968</span><span class="ttl">Like It Is</span><span class="by">Yusef Lateef</span></li>
+        </ol>
+      </div>
+      <div class="decade">
+        <h3>1970s</h3>
+        <ol>
+          <li><img src="../jazz/1971-weve-only-just-begun.jpg" alt="Drawing of We've Only Just Begun, Grant Green (1971)" width="480" height="480" loading="lazy" /><span class="yr">1971</span><span class="ttl">We've Only Just Begun</span><span class="by">Grant Green</span></li>
+          <li><img src="../jazz/1972-conference-of-the-birds.jpg" alt="Drawing of Conference of the Birds, Dave Holland (1972)" width="480" height="480" loading="lazy" /><span class="yr">1972</span><span class="ttl">Conference of the Birds</span><span class="by">Dave Holland</span></li>
+          <li><img src="../jazz/1978-anchin-kfu-ayinkash.jpg" alt="Drawing of Anchin Kfu Ayinkash, Hailu Mergia &amp; the Dahlak Band (1978)" width="480" height="480" loading="lazy" /><span class="yr">1978</span><span class="ttl">Anchin Kfu Ayinkash</span><span class="by">Hailu Mergia &amp; the Dahlak Band</span></li>
+        </ol>
+      </div>
+      <div class="decade">
+        <h3>1980s</h3>
+        <ol>
+          <li><img src="../jazz/1981-webern.jpg" alt="Drawing of Webern, Bill Dixon (1981)" width="480" height="480" loading="lazy" /><span class="yr">1981</span><span class="ttl">Webern</span><span class="by">Bill Dixon</span></li>
+          <li><img src="../jazz/1989-rumba-para-monk.jpg" alt="Drawing of Rumba Para Monk, Jerry González (1989)" width="480" height="480" loading="lazy" /><span class="yr">1989</span><span class="ttl">Rumba Para Monk</span><span class="by">Jerry González</span></li>
+        </ol>
+      </div>
+      <div class="decade">
+        <h3>1990s</h3>
+        <ol>
+          <li><img src="../jazz/1991-guten-morgen.jpg" alt="Drawing of Guten Morgen, Pt. 2 (1991)" width="480" height="480" loading="lazy" /><span class="yr">1991</span><span class="ttl">Guten Morgen, Pt. 2</span></li>
+        </ol>
+      </div>
+      <div class="decade">
+        <h3>2010s</h3>
+        <ol>
+          <li><img src="../jazz/2013-aqua-blue.jpg" alt="Drawing of Aqua Blue, Nicole Mitchell's Ice Crystals (2013)" width="480" height="480" loading="lazy" /><span class="yr">2013</span><span class="ttl">Aqua Blue</span><span class="by">Nicole Mitchell's Ice Crystals</span></li>
+        </ol>
+      </div>
+      <div class="decade">
+        <h3>2020s</h3>
+        <ol>
+          <li><img src="../jazz/2023-taylor-ross-opening.jpg" alt="Drawing of Opening two minutes, Taylor and Ross (2023)" width="480" height="480" loading="lazy" /><span class="yr">2023</span><span class="ttl">Opening two minutes</span><span class="by">Taylor and Ross</span></li>
+          <li><img src="../jazz/2023-taylor-ross-final-note.jpg" alt="Drawing of Final note, Taylor and Ross (2023)" width="480" height="480" loading="lazy" /><span class="yr">2023</span><span class="ttl">Final note</span><span class="by">Taylor and Ross</span></li>
+        </ol>
+      </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="prose">
+        <h2>One song, four times</h2>
+        <p><em>My Favorite Things</em> shows up four times in the sketchbook: two John Coltrane recordings, the version from the film of <em>The Sound of Music</em>, and Betty Carter's.</p>
+      </div>
+      <figure class="p-fig glass" style="margin-top:1.4rem">
+        <div class="four">
+          <figure><img src="../jazz/1961-my-favorite-things.jpg" alt="Drawing of John Coltrane's 1961 My Favorite Things" width="480" height="480" loading="lazy" /><figcaption><b>1961</b>John Coltrane</figcaption></figure>
+          <figure><img src="../jazz/1963-my-favorite-things.jpg" alt="Drawing of John Coltrane's 1963 My Favorite Things" width="480" height="480" loading="lazy" /><figcaption><b>1963</b>John Coltrane</figcaption></figure>
+          <figure><img src="../jazz/1965-my-favorite-things.jpg" alt="Drawing of My Favorite Things from The Sound of Music" width="480" height="480" loading="lazy" /><figcaption><b>1965</b>The Sound of Music</figcaption></figure>
+          <figure><img src="../jazz/betty-carter-my-favorite-things.jpg" alt="Drawing of Betty Carter's My Favorite Things" width="480" height="480" loading="lazy" /><figcaption><b>&nbsp;</b>Betty Carter</figcaption></figure>
+        </div>
+        <figcaption><span class="mono">fig. 2 · my favorite things</span>The same tune in four arrangements.</figcaption>
+      </figure>
+    </section>
+
+    <div class="pager" role="navigation" aria-label="More">
+      <a href="../index.html#listening" class="glass"><span class="dir">← back</span><p class="t">How people hear</p></a>
+      <a href="../index.html#research" class="glass next"><span class="dir">projects →</span><p class="t">Research projects</p></a>
+    </div>
+  </div>
+</main>
+
+<div class="depth-pill" aria-hidden="true">3000 m</div>
+
+<footer>
+  <p>© 2026 Emily Barosin</p>
+</footer>
+</body>
+</html>
